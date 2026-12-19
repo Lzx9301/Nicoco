@@ -69,7 +69,7 @@ function reportSections(){
  return sections;
 }
 function reportHTML(){
- return '<h2>網站建置需求書</h2><p class="report-meta">需求編號：'+esc(state.id)+'　｜　產生日期：'+esc(new Date().toLocaleDateString('zh-TW'))+'</p><p>此文件依客戶填寫的資料整理，未填寫或不確定的項目會標示待確認。實際開發範圍、技術可行性、費用、工期與驗收條件須由雙方進一步確認，本文件並非正式報價或合約。</p>'+
+ return '<h2>白拉克夏 Black shop｜網站建置需求書</h2><p class="report-meta">需求編號：'+esc(state.id)+'　｜　產生日期：'+esc(new Date().toLocaleDateString('zh-TW'))+'</p><p>此文件依客戶填寫的資料整理，未填寫或不確定的項目會標示待確認。實際開發範圍、技術可行性、費用、工期與驗收條件須由雙方進一步確認，本文件並非正式報價或合約。</p>'+
  reportSections().map(s=>'<section><h3>'+esc(s.title)+'</h3><table><tbody>'+s.rows.map(([l,v,pending])=>'<tr><th scope="row">'+esc(l)+'</th><td class="'+(pending?'pending':'')+'">'+esc(v)+'</td></tr>').join('')+'</tbody></table></section>').join('')+
  '<section><h3>六、待訪談及報價事項</h3><p>待確認的需求、未決定的功能、第三方費用及技術限制須先確認；新增或修改原需求後應重新估算費用及工期。</p></section>';
 }
