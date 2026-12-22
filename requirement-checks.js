@@ -236,6 +236,7 @@ function visible(q,data,prefix,s){
  }
  if(prefix==='forms'&&q.id==='attachmentRules'&&filled(v('channels'))&&!selected('channels','附件上傳')&&!selected('channels','待討論'))return false;
  if(prefix==='forms'&&['fields','flow','spam','attachmentRules','failureFlow'].includes(q.id)&&filled(v('channels'))&&!selected('channels','聯絡表單')&&!selected('channels','附件上傳')&&!selected('channels','待討論'))return false;
+ if(prefix==='commerce'&&q.id==='variantComplexity'&&filled(v('products'))&&!selected('products','多規格商品')&&!selected('products','待討論'))return false;
  if(prefix==='commerce'&&q.id==='discount'&&filled(v('features'))&&!['優惠券','會員價','滿額折扣','待討論'].some(x=>selected('features',x)))return false;
  if(prefix==='commerce'&&['shippingChoice','shippingStatusHandling','manualShippingRules'].includes(q.id)&&filled(v('products'))&&!selected('products','實體商品')&&!selected('products','待討論'))return false;
  if(prefix==='commerce'&&q.id==='manualShippingRules'&&filled(v('shippingChoice'))&&!manualShipChoices.some(x=>selected('shippingChoice',x))&&!selected('shippingChoice','待討論'))return false;
@@ -257,7 +258,7 @@ function pending(D,s){
    const delegated=(Array.isArray(value)?value:[value]).some(x=>/希望開發方/.test(String(x)));
    if(q.optional)return;
 
-   if((!filled(value)&&!optional.has(q.id)&&!(prefix==='main'&&['email','phone'].includes(q.id)&&(filled(s.answers.email)||filled(s.answers.phone)||filled(s.answers.line))))||unsure)rows.push({id:prefix+':'+q.id,group,label:q.label,priority:priority({id:q.parent||q.id},prefix),owner:delegated?'開發方建議':q.owner||(['targets','stack','acceptanceScenario','failureFlow','audit','capacity'].includes(q.id)?'開發方建議':'客戶確認'),step,reason:delegated?'希望開發方提出方案（尚未確認）':unsure?'內容尚未決定':'尚未填寫'});
+   if((!filled(value)&&!optional.has(q.id)&&!(prefix==='main'&&['email','phone'].includes(q.id)&&(filled(s.answers.email)||filled(s.answers.phone)||filled(s.answers.line))))||unsure)rows.push({id:prefix+':'+q.id,group,label:q.label,priority:priority({id:q.parent||q.id},prefix),owner:delegated?'開發方建議':q.owner||(['targets','stack','acceptanceScenario','failureFlow','audit','capacity'].includes(q.id)?'開發方建議':'客戶確認'),step,reason:delegated?'希望開發方提出方案（尚未確認）':unsure&&prefix==='commerce'&&q.id==='productCountRange'?'可由雙方依現有商品清單或系統匯出資料估算，不需客戶逐項清點。':unsure&&prefix==='commerce'&&q.id==='variantComplexity'?'可由開發方查看代表性商品確認規格複雜度，不需逐一計算。':unsure?'內容尚未決定':'尚未填寫'});
  });
  add(D.base,s.answers,'main','基本資料',0);add(D.design,s.answers,'main','頁面與設計',1);
  if((need(s,'members')||has(s.answers.pages,'會員中心'))&&s.answers.memberPresentation===memberModes.external)rows.push({id:'main:memberPresentation',group:'頁面與設計',label:'外部會員平台與整合方式',priority:'報價前',owner:'共同確認',step:1,reason:'需確認既有會員平台及整合方式'});
