@@ -29,8 +29,9 @@ function screens(s){
   if(!filled(channels)||has(channels,'聯絡表單')||has(channels,'附件上傳')||has(channels,'待討論'))add('forms-flow','聯絡表單','forms','customer','顧客填寫資料 → 送出詢問 → 看到成功或失敗提示。可以放在聯絡頁，不一定另做一頁。');
   else add('forms-flow','聯絡方式','forms','customer','依已選方式與店家聯絡，例如電話、Email 或 LINE；不一定需要獨立表單。');
  }
- if(need(s,'members'))add('auth','註冊／登入','members','customer','顧客建立帳號或登入；驗證、忘記密碼等依所選功能確認。');
- by('members','account','會員中心','customer','顧客登入後查看或管理自己的會員資料；不一定是獨立頁面。',has(picked,'會員中心'));
+ if((need(s,'members')||has(picked,'會員中心'))&&a.memberPresentation==='使用既有會員平台（需確認整合方式）')add('account','外部會員平台入口','members','customer','使用既有會員平台；入口與整合方式仍待確認。',has(picked,'會員中心'));
+ else{if(need(s,'members'))add('auth','註冊／登入','members','customer','顧客建立帳號或登入；驗證、忘記密碼等依所選功能確認。');
+ by('members','account',a.memberPresentation==='放在其他頁面的區塊或彈窗'?'會員區塊／彈窗':'會員中心','customer',a.memberPresentation==='放在其他頁面的區塊或彈窗'?'會員資料放在現有頁面的區塊或彈窗；不另設會員中心頁。':'顧客登入後查看或管理自己的會員資料；不一定是獨立頁面。',has(picked,'會員中心'));}
  if(need(s,'commerce')||has(picked,'購物車／結帳')){
   const cart=has(val(s,'commerce','features'),'購物車')||has(picked,'購物車／結帳'),external=val(s,'commerce','checkoutMode')==='外部商城／付款連結';
   add(cart?'cart':'checkout',cart?'購物車與結帳':'下單方式','commerce','customer',external?'顧客依約定方式前往外部商城或付款頁，確認哪些步驟由本網站處理。':cart?'挑選商品 → 確認購物車 → 填寫訂單資料 → 送出訂單。收款方式依你選的方案。':'顧客選擇商品，再依你選的人工或線上下單方式確認訂單。',has(picked,'購物車／結帳'));
@@ -73,7 +74,9 @@ function layoutEstimate(s){
  }
  if(need(s,'members')||p.has('會員中心')){
   const ver=val(s,'members','verification');
-  row('members','登入／註冊與會員中心',1,has(ver,'忘記密碼')?4:3,'登入與註冊可共用或用彈窗，會員資料可在同一頁管理；分開設計則增加版型。');
+  if(a.memberPresentation==='使用既有會員平台（需確認整合方式）')row('members','會員外部平台入口',0,1,'既有外部平台的畫面不計入本網站；整合仍需確認。');
+  else if(a.memberPresentation==='放在其他頁面的區塊或彈窗'&&!p.has('會員中心'))row('members','會員區塊／彈窗',0,2,'不獨立製作會員中心頁；登入及會員資料可能仍需設計共用畫面。');
+  else row('members','登入／註冊與會員中心',1,has(ver,'忘記密碼')?4:3,'登入與註冊可共用或用彈窗，會員資料可在同一頁管理；分開設計則增加版型。');
  }
  if(need(s,'booking')||p.has('預約／報名'))row('booking','預約或報名',1,3,'時段、填表及結果可共用一頁，或拆成多個畫面。');
  if(commerce&&has(val(s,'commerce','features'),'訂單查詢'))row('orders','訂單查詢與詳情',0,2,'可放在會員中心或結帳結果；若分開可獨立做訂單列表與詳情。');
@@ -104,13 +107,13 @@ function layoutEstimate(s){
 function checks(s){
  const a=s.answers, out=[], estimate=layoutEstimate(s);
  const add=(id,label,why,suggest,step=2,priority='報價前')=>out.push({id,label,why,suggest,step,priority});
- if(s.type==='landing'&&(need(s,'commerce')||need(s,'members')||need(s,'booking')||need(s,'admin')))add('landing-system','一頁式網站含系統功能','選擇一頁式，但另有需獨立流程或後台的模組。','確認是否為一頁式入口＋其他操作頁面，或調整網站類型；不要只按一頁版型估價。',0);
+ if(s.type==='landing'&&a.landingArrangement!=='一頁式首頁＋其他功能畫面'&&(need(s,'commerce')||need(s,'members')||need(s,'booking')||need(s,'admin')))add('landing-system','一頁式網站含系統功能','選擇一頁式，但另有需獨立流程或後台的模組。','確認是否為一頁式入口＋其他操作頁面，或調整網站類型；不要只按一頁版型估價。',0);
  if(Number(a.uniquePages)===1&&estimate.front.min>1&&has(a.pages,'商品詳情')&&has(a.pages,'購物車／結帳'))add('page-count','版型與購物頁面','只填 1 種獨立版型，但選擇商品詳情與購物車／結帳。','確認共用版型、獨立頁面、彈窗及成功／失敗狀態是否另計。',1);
  if(filled(a.uniquePages)&&Number(a.uniquePages)<estimate.front.min&&!out.some(x=>x.id==='page-count')&&a.screenReview!=='已與開發方確認各功能畫面範圍')add('screen-review','網站畫面可能需要再確認','目前希望 '+a.uniquePages+' 種前台版型，依已選內容初步建議至少 '+estimate.front.min+' 種。','請確認可合併的畫面，或保留你的期望給開發方討論；不會自動改變選擇。',1);
- if(need(s,'members')&&!has(a.pages,'會員中心')&&a.screenReview!=='已與開發方確認各功能畫面範圍')add('member-screen','會員操作畫面尚未列出','本期需要會員功能，但預計頁面未勾選會員中心。','確認註冊、登入與會員資料是獨立頁面、嵌入區塊、彈窗或外部服務。',1);
+ if(need(s,'members')&&!has(a.pages,'會員中心')&&![memberModes.inline,memberModes.external].includes(a.memberPresentation))add('member-screen','會員功能要放在哪裡？','你需要會員功能，但還沒決定會員使用的畫面。','直接選下面其中一個方式；不需要返回上一頁猜要修改什麼。',1);
  if(need(s,'commerce')&&val(s,'commerce','stock_deduct')==='不需要庫存管理'&&has(val(s,'commerce','stock_fields'),'庫存數量'))add('stock-choice','庫存管理方式','選擇商品需有庫存數量，但不需要庫存管理。','確認是只顯示庫存數量（人工更新），還是需要扣除與回補庫存；可保留供訪談確認。',3);
- if(has(a.goals,'線上銷售')&&!need(s,'commerce'))add('sales','線上銷售方式','網站目的包含線上銷售，但商品與訂單模組不在本期。','確認為外部購物連結、人工接單，或本期增加商品訂單模組。');
- if(has(a.pages,'會員中心')&&!need(s,'members'))add('member-page','會員中心未有會員模組','頁面包含會員中心，但會員系統不在本期。','確認是否只是外部連結，或本期增加會員／移除該頁。');
+ if(has(a.goals,'線上銷售')&&!need(s,'commerce')&&a.salesArrangement!=='外部購物連結或人工接單')add('sales','線上銷售方式','網站目的包含線上銷售，但商品與訂單模組不在本期。','確認為外部購物連結、人工接單，或本期增加商品訂單模組。');
+ if(has(a.pages,'會員中心')&&!need(s,'members')&&a.memberPresentation!==memberModes.external)add('member-page','會員中心未有會員模組','頁面包含會員中心，但會員系統不在本期。','確認是否只是外部連結，或本期增加會員／移除該頁。');
  if(has(a.pages,'購物車／結帳')&&!need(s,'commerce'))add('cart-page','購物車／結帳未有訂單模組','頁面包含購物流程，但商品、購物車與訂單不在本期。','確認是否使用外部購物平台、人工接單或本期開發。');
  if(has(a.pages,'預約／報名')&&!need(s,'booking'))add('booking-page','預約頁面與功能','預計有預約／報名頁，但預約模組不在本期。','確認外部表單、人工處理或本期建置預約系統。');
  if(need(s,'commerce')){
@@ -133,18 +136,96 @@ function checks(s){
   if(has(events,'表單送出')&&!need(s,'forms'))add('form-notify','表單通知來源','有表單送出通知，但聯絡表單模組不在本期。','確認外部表單或增加本期表單。',3);
   if(has(events,'訂單成立')&&!need(s,'commerce'))add('order-notify','訂單通知來源','有訂單成立通知，但訂單模組不在本期。','確認外部訂單事件或增加本期訂單。',3);
  }
- if(need(s,'booking')&&has(val(s,'booking','features'),'預付訂金')&&!need(s,'payment'))add('booking-payment','預約訂金收款','選擇預付訂金，但金流不在本期。','確認人工收款與核對，或需要金流串接。',3);
+ if(need(s,'booking')&&has(val(s,'booking','features'),'預付訂金')&&!need(s,'payment')&&val(s,'booking','depositArrangement')!=='人工收款與核對')add('booking-payment','預約訂金收款','選擇預付訂金，但金流不在本期。','確認人工收款與核對，或需要金流串接。',3);
  if(need(s,'payment')&&!need(s,'commerce')&&!need(s,'booking'))add('payment-purpose','付款對應的業務','本期有金流，但沒有本期訂單或預約模組。','確認付款用途、唯一識別編號及交易狀態來源。');
  if(need(s,'content')&&!need(s,'admin'))add('cms-admin','內容管理介面','需要內容管理功能，但管理後台不在本期。','確認是否使用既有 CMS、第三方服務或新增後台。');
- if(a.build==='全新建置'&&a.migration==='需要')add('new-migration','新建與移轉範圍','全新建置同時要求舊資料移轉。','確認來源資料、筆數、格式及是否包含舊網址。',4);
+ if(a.build==='全新建置'&&a.migration==='需要'&&a.migrationArrangement!=='全新網站但搬移舊資料')add('new-migration','新建與移轉範圍','全新建置同時要求舊資料移轉。','確認來源資料、筆數、格式及是否包含舊網址。',4);
  if(a.date&&a.assetsDue&&a.date<a.assetsDue)add('dates','素材與上線日期','素材提供日期晚於希望上線日期。','調整素材交付或上線日期，確認製作與驗收時間。',5);
  if(!filled(a.email)&&!filled(a.phone)&&!filled(a.line))add('contact','尚無聯絡方式','未提供 Email、電話或 LINE。','至少提供一種可聯絡方式。',0);
- return out;
+ return out.map(c=>({...c,deferred:Boolean(s.deferredChecks?.[c.id])}));
 }
+/* Explicit user-approved changes, never automatic. Deferred reminders remain
+   unresolved in the report; they are only moved out of the active prompt list. */
+const memberModes={page:'獨立會員中心頁',inline:'放在其他頁面的區塊或彈窗',external:'使用既有會員平台（需確認整合方式）'};
+const set=(path,value)=>({path,value,op:'set'}),addValue=(path,value)=>({path,value,op:'add'}),removeValue=(path,value)=>({path,value,op:'remove'});
+const A=(id,title,desc,...ops)=>({id,title,desc,ops});
+const scope=(mod,label)=>A('add-'+mod,'本期加入'+label,'將「'+label+'」改為本期需要；開發費用仍需另行估算。',set(['scope',mod],'need'));
+const removePage=(page)=>A('remove-page','不需要「'+page+'」頁面','取消該頁面勾選；不會刪除其他功能。',removeValue(['answers','pages'],page));
+const removeDetail=(mod,key,value,title)=>A('remove-feature',title,'取消「'+value+'」選項，其他選項保留。',removeValue(['details',mod,key],value));
+const detail=(id,mod,key,value,title,desc)=>A(id,title||value,desc||'將原欄位改為「'+value+'」。',set(['details',mod,key],value));
+const aSet=(id,key,value,title,desc)=>A(id,title,desc,set(['answers',key],value));
+const input=(id,key,title,desc,type)=>({id,title,desc,ops:[],input:{path:['answers',key],type}});
+function resolutionActions(s,id){
+ const e=layoutEstimate(s), member=memberModes;
+ const keepEstimate=aSet('use-estimate','uniquePages','','不用指定數字，採用系統建議區間','清除自行填寫的版型數，保留系統的建議區間；不是接受正式報價。');
+ const directPay=()=>[detail('transfer','commerce','checkoutMode','人工轉帳／核帳','人工轉帳，店家查帳','不新增金流串接；仍需確認付款狀態管理。'),detail('manual','commerce','checkoutMode','人工確認訂單與收款'),detail('cod','commerce','checkoutMode','貨到付款'),detail('external','commerce','checkoutMode','外部商城／付款連結'),scope('payment','金流與退款')];
+ const notifyPay=()=>[detail('manual','notify','paymentSource','網站外人工發送','店家自行通知顧客（網站外）'),detail('external','notify','paymentSource','外部平台自行通知'),A('admin-notify','後台確認付款後自動通知','將付款通知改由後台確認觸發，並將管理後台列為本期需要。',set(['details','notify','paymentSource'],'網站後台人工確認後自動通知'),set(['scope','admin'],'need')),A('gateway-notify','金流自動通知','將金流列入本期，付款事件自動觸發通知。',set(['details','notify','paymentSource'],'金流事件自動觸發'),set(['scope','payment'],'need')),removeDetail('notify','events','付款成功／失敗','不需要付款通知')];
+ const notifyShip=()=>[detail('manual','notify','shippingSource','網站外人工發送','店家自行通知顧客（網站外）'),detail('external','notify','shippingSource','外部平台自行通知'),A('admin-notify','後台更新出貨後自動通知','將出貨通知改由後台觸發，並將管理後台列為本期需要。',set(['details','notify','shippingSource'],'網站後台人工更新出貨後自動通知'),set(['scope','admin'],'need')),A('logistics-notify','物流自動通知','將物流串接列為本期需要，物流事件自動觸發通知。',set(['details','notify','shippingSource'],'物流事件自動觸發'),set(['scope','shipping'],'need')),removeDetail('notify','events','出貨','不需要出貨通知')];
+ const map={
+ 'member-screen':()=>[
+ A('member-page','需要獨立會員中心頁','勾選「會員中心」，保留會員系統，更新建議版型數。',set(['answers','memberPresentation'],member.page),addValue(['answers','pages'],'會員中心')),
+ A('member-inline','放在其他頁面的區塊或彈窗','保留會員系統，不另勾獨立會員中心頁；登入及資料管理仍需設計。',set(['answers','memberPresentation'],member.inline),removeValue(['answers','pages'],'會員中心')),
+ A('member-external','使用既有的會員平台','保留會員模組，使用外部會員平台；整合方式將列為待確認。',set(['answers','memberPresentation'],member.external),removeValue(['answers','pages'],'會員中心'))],
+ 'landing-system':()=>[A('custom','保留一頁式首頁，但另外做功能畫面','明確記錄一頁式入口＋其他功能畫面；網站類型不變，功能仍另估。',set(['answers','landingArrangement'],'一頁式首頁＋其他功能畫面')),A('change-type','改為客製化系統','網站類型改為客製化系統；保留原本所有功能與頁面。',set(['type'],'custom'))],
+ 'page-count':()=>[keepEstimate,aSet('lower-bound','uniquePages',String(e.front.min),'採用目前建議下限 '+e.front.min+' 種','將自行填寫的期望版型數改為 '+e.front.min+'；實際數量仍需確認。')],
+ 'screen-review':()=>[keepEstimate,aSet('lower-bound','uniquePages',String(e.front.min),'採用目前建議下限 '+e.front.min+' 種','將期望版型數改為 '+e.front.min+'；不修改功能。')],
+ 'sales':()=>[scope('commerce','商品、購物車與訂單'),A('manual-sales','只提供外部購物連結或人工接單','保留線上銷售目的，不新增網站內訂單系統；記錄採外部／人工處理。',set(['answers','salesArrangement'],'外部購物連結或人工接單')),A('remove-goal','不需要線上銷售','取消「線上銷售」目的。',removeValue(['answers','goals'],'線上銷售'))],
+ 'member-page':()=>[scope('members','會員系統'),A('external-member','會員中心只連到外部平台','保留會員入口，不新增本期會員系統；外部連結及整合仍需確認。',set(['answers','memberPresentation'],member.external)),removePage('會員中心')],
+ 'cart-page':()=>[scope('commerce','商品、購物車與訂單'),removePage('購物車／結帳')],
+ 'booking-page':()=>[scope('booking','預約／報名'),removePage('預約／報名')],
+ 'member-price':()=>[scope('members','會員系統'),removeDetail('commerce','features','會員價','取消會員價')],
+ 'stock-choice':()=>[detail('manual','commerce','stock_deduct','店家手動調整','保留庫存數量，由店家手動調整'),detail('deduct','commerce','stock_deduct','訂單成立時'),detail('paid','commerce','stock_deduct','確認收到款項時'),removeDetail('commerce','stock_fields','庫存數量','不顯示庫存數量')],
+ 'order-payment':directPay,
+ 'physical-shipping':()=>[...manualShipChoices.map((v,i)=>A('ship-'+i,v,'改用「'+v+'」，保留已選的其他人工配送方式；取消物流串接及待討論選項。',set(['details','commerce','shippingChoice'],Array.from(new Set([...(Array.isArray(val(s,'commerce','shippingChoice'))?val(s,'commerce','shippingChoice'):[]).filter(x=>manualShipChoices.includes(x)),v]))))),scope('shipping','物流與配送')],
+ 'manual-pay-admin':()=>[scope('admin','管理後台'),detail('outside','commerce','paymentStatusHandling','網站外人工記錄'),detail('external','commerce','paymentStatusHandling','外部系統自行記錄')],
+ 'auto-pay-state':()=>[scope('payment','金流與退款'),detail('outside','commerce','paymentStatusHandling','網站外人工記錄'),A('admin-manual','改成後台人工核帳','由店家在後台手動核帳；若後台未納入本期，另將後台列入。',set(['details','commerce','paymentStatusHandling'],'網站後台人工核帳與更新'),set(['scope','admin'],'need'))],
+ 'manual-ship-admin':()=>[scope('admin','管理後台'),detail('outside','commerce','shippingStatusHandling','網站外人工處理與記錄'),detail('external','commerce','shippingStatusHandling','外部物流平台自行管理')],
+ 'auto-ship-state':()=>[scope('shipping','物流與配送'),detail('outside','commerce','shippingStatusHandling','網站外人工處理與記錄'),A('admin-manual','改成後台人工出貨','由店家在後台人工記錄出貨；後台列為本期需要。',set(['details','commerce','shippingStatusHandling'],'網站後台人工輸入地址／門市與單號、更新狀態'),set(['scope','admin'],'need'))],
+ 'order-admin':()=>[scope('admin','管理後台'),A('remove-management','不需要網站內的商品／訂單管理','清除商品與訂單管理操作的勾選，其他商品與訂單需求保留。',set(['details','commerce','management'],[]))],
+ 'payment-notify':notifyPay,'pay-notify-admin':notifyPay,
+ 'ship-notify':notifyShip,'ship-notify-admin':notifyShip,
+ 'member-notify':()=>[scope('members','會員系統'),removeDetail('notify','events','帳號驗證','不需要帳號驗證通知')],
+ 'form-notify':()=>[scope('forms','聯絡表單'),removeDetail('notify','events','表單送出','不需要表單送出通知')],
+ 'order-notify':()=>[scope('commerce','商品、購物車與訂單'),removeDetail('notify','events','訂單成立','不需要訂單成立通知')],
+ 'booking-payment':()=>[scope('payment','金流與退款'),A('manual-deposit','訂金由店家人工收取','保留預付訂金功能，不新增金流串接；紀錄店家人工收款與核對。',set(['details','booking','depositArrangement'],'人工收款與核對')),removeDetail('booking','features','預付訂金','不需要預付訂金')],
+ 'payment-purpose':()=>[scope('commerce','商品、購物車與訂單'),scope('booking','預約／報名'),A('later-payment','金流延後開發','將金流改為後續考慮，不刪除既有細節。',set(['scope','payment'],'later'))],
+ 'cms-admin':()=>[scope('admin','管理後台'),A('later-cms','內容管理延後開發','將內容管理改為後續考慮，保留已填的細節。',set(['scope','content'],'later'))],
+ 'new-migration':()=>[aSet('no-migration','migration','不需要','全新網站，不搬移舊資料','把舊資料移轉改為不需要。'),aSet('retain-migration','migrationArrangement','全新網站但搬移舊資料','新網站，但要搬移舊資料','保留全新建置及資料移轉；來源與搬移內容仍需確認。')],
+ 'dates':()=>[input('date','date','更改希望上線日期','請選擇不早於素材提供日的日期。','date'),input('assetsDue','assetsDue','更改素材提供日期','請選擇不晚於上線日的日期。','date'),aSet('clear-date','date','','上線日期未定','清除上線日期，仍列為待確認。')],
+ 'contact':()=>[input('email','email','填寫聯絡 Email','填寫可接收郵件的地址。','email'),input('phone','phone','填寫聯絡電話','填寫聯絡用電話。','tel'),input('line','line','填寫 LINE ID','填寫聯絡用 LINE ID。','text')]
+ };
+ return map[id]?map[id]():[];
+}
+function applyResolution(s,id,choice,value){
+ if(!checks(s).some(c=>c.id===id))return null;
+ const action=resolutionActions(s,id).find(x=>x.id===choice);if(!action)return null;
+ const ops=action.ops.slice();
+ if(action.input){
+  const v=String(value??'').trim();if(!v)return null;
+  if(action.input.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return null;
+  if(action.input.type==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;
+  ops.push(set(action.input.path,v));
+ }
+ const undo=[];
+ for(const op of ops){
+  let obj=s;for(const key of op.path.slice(0,-1))obj=obj[key]||(obj[key]={});
+  const key=op.path.at(-1),hasKey=Object.hasOwn(obj,key),old=obj[key];undo.push({path:op.path,hasKey,value:old});
+  if(op.op==='set')obj[key]=op.value;
+  else if(op.op==='add')obj[key]=Array.from(new Set([...(Array.isArray(old)?old:[]),op.value]));
+  else if(op.op==='remove')obj[key]=(Array.isArray(old)?old:[]).filter(x=>x!==op.value);
+ }
+ return {title:action.title,desc:action.desc,undo};
+}
+function undoResolution(s,undo){for(const op of [...undo].reverse()){let obj=s;for(const key of op.path.slice(0,-1))obj=obj[key]||(obj[key]={});const key=op.path.at(-1);if(op.hasKey)obj[key]=op.value;else delete obj[key];}}
 function visible(q,data,prefix,s){
  const v=k=>data[k], selected=(k,x)=>has(v(k),x);
  if(q.parent&&!visible({id:q.parent},data,prefix,s))return false;
  if(q.when){const [key,values,keepUnanswered]=q.when;const value=v(key);if(!filled(value)&&keepUnanswered)return false;if(filled(value)&&!values.some(x=>has(value,x)))return false;}
+ if(prefix==='main'&&q.id==='memberPresentation'&&!need(s,'members')&&!has(s.answers.pages,'會員中心'))return false;
+ if(prefix==='main'&&q.id==='landingArrangement'&&s.type!=='landing')return false;
+ if(prefix==='main'&&q.id==='salesArrangement'&&!has(s.answers.goals,'線上銷售'))return false;
+ if(prefix==='main'&&q.id==='migrationArrangement'&&(s.answers.build!=='全新建置'||s.answers.migration!=='需要'))return false;
+ if(prefix==='booking'&&q.id==='depositArrangement'&&!selected('features','預付訂金'))return false;
  if(prefix==='main'&&q.id==='screenReview'&&!['commerce','members','booking','admin','content'].some(id=>need(s,id)))return false;
 
  if(prefix==='main'){
@@ -179,6 +260,7 @@ function pending(D,s){
    if((!filled(value)&&!optional.has(q.id)&&!(prefix==='main'&&['email','phone'].includes(q.id)&&(filled(s.answers.email)||filled(s.answers.phone)||filled(s.answers.line))))||unsure)rows.push({id:prefix+':'+q.id,group,label:q.label,priority:priority({id:q.parent||q.id},prefix),owner:delegated?'開發方建議':q.owner||(['targets','stack','acceptanceScenario','failureFlow','audit','capacity'].includes(q.id)?'開發方建議':'客戶確認'),step,reason:delegated?'希望開發方提出方案（尚未確認）':unsure?'內容尚未決定':'尚未填寫'});
  });
  add(D.base,s.answers,'main','基本資料',0);add(D.design,s.answers,'main','頁面與設計',1);
+ if((need(s,'members')||has(s.answers.pages,'會員中心'))&&s.answers.memberPresentation===memberModes.external)rows.push({id:'main:memberPresentation',group:'頁面與設計',label:'外部會員平台與整合方式',priority:'報價前',owner:'共同確認',step:1,reason:'需確認既有會員平台及整合方式'});
  for(const m of D.modules){
   const status=s.scope[m.id];
   if(!status||status==='unsure')rows.push({id:'scope:'+m.id,group:'功能範圍',label:m.name,priority:'報價前',owner:'共同確認',step:2,reason:status==='unsure'?'待討論':'尚未選擇'});
@@ -187,6 +269,6 @@ function pending(D,s){
  add(D.technical,s.answers,'main','技術與上線',4);add(D.planning,s.answers,'main','預算與合作',5);
  return rows;
 }
-const api={checks,visible,pending,moduleCode,filled,screens,layoutEstimate};
+const api={checks,visible,pending,moduleCode,filled,screens,layoutEstimate,resolutionActions,applyResolution,undoResolution};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BLACKSHOP_CHECKS=api;
 })(typeof window!=='undefined'?window:globalThis);

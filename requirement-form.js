@@ -11,7 +11,7 @@ const subtitles=[
 '說明預算、期望時程、交付與後續維護方式。',
 '檢查系統依你所填內容整理的需求單。你可以下載、列印或繼續修改。'
 ];
-const fresh=()=>({version:2,id:'NC-'+new Date().toISOString().slice(0,10).replaceAll('-','')+'-'+Math.random().toString(36).slice(2,8).toUpperCase(),createdAt:new Date().toISOString(),type:'',step:0,maxStep:0,answers:{},scope:{},details:{},revision:0,revisionHistory:[],lastFingerprint:''});
+const fresh=()=>({version:2,id:'NC-'+new Date().toISOString().slice(0,10).replaceAll('-','')+'-'+Math.random().toString(36).slice(2,8).toUpperCase(),createdAt:new Date().toISOString(),type:'',step:0,maxStep:0,answers:{},scope:{},details:{},deferredChecks:{},revision:0,revisionHistory:[],lastFingerprint:''});
 let state=fresh(), storageOk=true;
 try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s.version===2 && s.answers && s.scope && s.details && typeof s.id==='string'){state={...fresh(),...s,step:Math.max(0,Math.min(6,Number(s.step)||0)),maxStep:Math.max(0,Math.min(6,Number(s.maxStep)||0))};}}}catch{storageOk=false;}
 const initial=new URLSearchParams(location.search).get('type');
@@ -24,10 +24,10 @@ const filled=v=>Array.isArray(v)?v.length>0:v!==undefined&&v!==null&&String(v).t
 const display=v=>Array.isArray(v)?v.join('、'):String(v??'').trim();
 const makeId=(scope,id)=>scope+'-'+id;
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(state));storageOk=true;$('draftStatus').textContent='草稿已儲存在此裝置';}
+  try{if(state.deferredChecks){const ids=new Set(C.checks(state).map(c=>c.id));for(const id of Object.keys(state.deferredChecks))if(!ids.has(id))delete state.deferredChecks[id];}localStorage.setItem(KEY,JSON.stringify(state));storageOk=true;$('draftStatus').textContent='草稿已儲存在此裝置';}
   catch{storageOk=false;$('draftStatus').textContent='本裝置無法儲存草稿，離開前請下載';}
 }
-let expandedModules=null, guidance=null, helpButton=null, helpBubble=null, helpPinned=false;
+let lastResolution=null, resolutionMessage='', expandedModules=null, guidance=null, helpButton=null, helpBubble=null, helpPinned=false;
 function help(label,desc){return desc?'<button type="button" class="req-help" data-help="'+esc(desc)+'" aria-label="'+esc(label+'：'+desc)+'" aria-expanded="false">?</button>':'';}
 function hideHelp(){if(helpButton){helpButton.setAttribute('aria-expanded','false');helpButton.removeAttribute('aria-describedby');}if(helpBubble)helpBubble.hidden=true;helpButton=null;helpPinned=false;}
 function showHelp(btn,pinned=false){
@@ -128,13 +128,13 @@ function reportSections(){
 }
 const activeAnswers=(qs,source,prefix='main')=>Object.fromEntries(qs.filter(q=>C.visible(q,source,prefix,state)&&Object.hasOwn(source,q.id)).map(q=>[q.id,source[q.id]]));
 const notice='本文件為客戶初步需求紀錄，非正式開發規格、報價或合約。未決定項目需經訪談與雙方確認；未勾選或待討論的功能不視為已承諾。';
-function snapshotFingerprint(){const data=JSON.stringify({type:state.type,answers:state.answers,scope:state.scope,details:state.details});let h=2166136261;for(let i=0;i<data.length;i++){h^=data.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)+':'+data.length;}
+function snapshotFingerprint(){const data=JSON.stringify({type:state.type,answers:state.answers,scope:state.scope,details:state.details,deferredChecks:state.deferredChecks||{}});let h=2166136261;for(let i=0;i<data.length;i++){h^=data.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)+':'+data.length;}
 function recordRevision(){const fp=snapshotFingerprint();if(state.lastFingerprint!==fp){state.revision=(Number(state.revision)||0)+1;state.lastFingerprint=fp;state.revisionHistory=Array.isArray(state.revisionHistory)?state.revisionHistory:[];state.revisionHistory.push({revision:state.revision,at:new Date().toISOString()});}}
 function listStatus(k){return D.modules.filter(m=>(state.scope[m.id]||'')===k).map(m=>C.moduleCode(m.id)+' '+m.name).join('、')||'無';}
 function reportModel(){
  const checks=C.checks(state), pending=C.pending(D,state);
  const sections=[{title:'專案摘要',rows:[['專案名稱',state.answers.project||'待確認'],['網站類型',typeName()],['預算意向',display(state.answers.budget||'待確認')],['希望上線日期',state.answers.date||'待確認'],['本期功能',listStatus('need')],['後續考慮',listStatus('later')],['本期不需要',listStatus('no')],['待討論／未選擇',listStatus('unsure')+'；未選擇：'+listStatus('')],['需求檢查',checks.length+' 項關聯提醒；'+pending.length+' 項待確認']]},...reportSections()];
- sections.push({title:'六、需求關聯與矛盾提醒（須人工確認）',rows:checks.length?checks.map(c=>[c.label,c.why+'\n建議：'+c.suggest,true]):[['檢查結果','尚未發現已設定規則的提醒（並非完整性保證）。']]});
+ sections.push({title:'六、需求關聯與矛盾提醒（須人工確認）',rows:checks.length?checks.map(c=>[c.label,(c.deferred?'已留待開發方確認（尚未解決）\n':'尚待選擇處理方式\n')+c.why+'\n建議：'+c.suggest,true]):[['檢查結果','尚未發現已設定規則的提醒（並非完整性保證）。']]});
  const groups=['報價前','設計前','開發前'];
  for(const g of groups){const rows=pending.filter(p=>p.priority===g).map(p=>[p.group+'｜'+p.label,(p.owner||'共同確認')+'：'+p.reason,true]);sections.push({title:'七、待訪談事項｜'+g,rows:rows.length?rows:[['目前無此類待確認項目','以實際訪談結果為準。']]});}
  sections.push({title:'八、確認及變更紀錄',rows:[['文件狀態','客戶初步需求／尚未經雙方確認'],['目前版本','R'+(state.revision||1)],...((state.revisionHistory||[]).map(r=>['R'+r.revision,new Date(r.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})])),['正式規格確認','待開發方訪談、確認範圍與驗收條件'],['變更規則','新增或調整需求先評估費用及工期；實際條件由雙方另行確認。']]});
@@ -154,10 +154,17 @@ function quickUI(c){
  return '<div class="quick-resolution"><div class="field-heading"><label for="quick-'+esc(c.id)+'">'+esc(q.label)+'</label>'+help(q.label,'可直接修改處理方式。若需要比較各項差異，請使用下方「修改」按鈕，查看每個選項旁的說明。')+'</div><select id="quick-'+esc(c.id)+'" data-quick-check="'+esc(c.id)+'"><option value="">尚未指定（選擇處理方式）</option>'+q.options.map(o=>'<option value="'+esc(o)+'"'+(o===value?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'+(q.type==='multi'?'<small>此選單會將配送方式改為一種；若需保留多種，請使用下方「修改交付方式」。</small>':'')+'</div>';
 }
 function checkLinks(c){const targets=H.targets[c.id]||[];return targets.length?'<div class="check-links">'+targets.map((t,i)=>'<button type="button" class="button secondary small" data-check-id="'+esc(c.id)+'" data-check-target="'+i+'">'+esc(t[2])+' →</button>').join('')+'</div>':'<button type="button" class="button secondary small" data-go-step="'+c.step+'">查看相關步驟</button>';}
+function resolutionUI(c,index){
+ const actions=C.resolutionActions(state,c.id);
+ const options=actions.map(a=>a.input?'<div class="resolution-option resolution-input"><label for="resolve-'+esc(c.id+'-'+a.id)+'"><strong>'+esc(a.title)+'</strong><small>'+esc(a.desc)+'</small></label><div class="resolution-input-row"><input id="resolve-'+esc(c.id+'-'+a.id)+'" type="'+esc(a.input.type)+'" data-action-input="'+esc(a.id)+'" value="'+esc(state.answers[a.input.path[1]]||'')+'"><button type="button" class="button secondary small" data-resolve-check="'+esc(c.id)+'" data-resolve-action="'+esc(a.id)+'">儲存</button></div></div>':'<button type="button" class="resolution-option" data-resolve-check="'+esc(c.id)+'" data-resolve-action="'+esc(a.id)+'"><span><strong>'+esc(a.title)+'</strong><small>'+esc(a.desc)+'</small></span><span class="resolution-arrow" aria-hidden="true">→</span></button>').join('');
+ return '<details class="resolution-card" data-resolution-card="'+esc(c.id)+'"'+(index===0?' open':'')+'><summary><strong>'+esc(c.label)+'</strong></summary><p>'+esc(c.why)+'</p><div class="resolution-choices"><h5>你希望怎麼處理？</h5>'+options+'<button type="button" class="resolution-option defer-option" data-defer-check="'+esc(c.id)+'"><span><strong>還沒決定，請開發方協助</strong><small>保留原需求，這一項會寫入需求書的待確認清單，不視為已解決。</small></span><span aria-hidden="true">→</span></button></div><details class="manual-check-edit"><summary>想自己修改原本的欄位</summary><p>'+esc(c.suggest)+'</p>'+quickUI(c)+checkLinks(c)+'</details></details>';
+}
 function checksUI(){
- const checks=C.checks(state);
- if(!checks.length)return '<p class="requirement-ok">目前沒有觸發已設定的需求關聯提醒。</p>';
- return '<div class="requirement-checks"><h3>有 '+checks.length+' 個需求關聯需要確認</h3><p>提醒不會替你更改選項。若尚未決定，可保留並在訪談時確認。</p>'+checks.map(c=>'<article><h4>'+esc(c.label)+'</h4><p>'+esc(c.why)+'</p><p>'+esc(c.suggest)+'</p>'+quickUI(c)+checkLinks(c)+'</article>').join('')+'</div>';
+ const checks=C.checks(state),active=checks.filter(c=>!c.deferred),deferred=checks.filter(c=>c.deferred);
+ const feedback=resolutionMessage?'<div class="resolution-feedback" id="resolutionFeedback" tabindex="-1" role="status">'+esc(resolutionMessage)+(lastResolution?'<button type="button" class="resolution-undo" data-undo-resolution>復原上一次修改</button>':'')+'</div>':'';
+ const later=deferred.length?'<details class="deferred-checks"><summary>已留待開發方確認 '+deferred.length+' 項（尚未解決）</summary><p>這些問題仍會列入需求書，可隨時重新確認。</p>'+deferred.map(c=>'<div><strong>'+esc(c.label)+'</strong><button type="button" class="button secondary small" data-reopen-check="'+esc(c.id)+'">現在處理</button></div>').join('')+'</details>':'';
+ if(!active.length)return feedback+'<p class="requirement-ok">'+(deferred.length?'暫無其他需要立即處理的提醒；仍有 '+deferred.length+' 項留待開發方確認。':'目前沒有觸發已設定的需求提醒。')+'</p>'+later;
+ return feedback+'<div class="requirement-checks"><h3>有 '+active.length+' 個需求需要確認</h3><p>直接選擇適合的做法，系統會套用對應欄位並重新檢查。沒有確定的答案也可以留待開發方確認。</p>'+active.map(resolutionUI).join('')+'</div>'+later;
 }
 function pendingOverview(){const rows=C.pending(D,state),quote=rows.filter(p=>p.priority==='報價前'),groups=[['客戶確認','客戶需確認'],['開發方建議','開發方提出方案'],['共同確認','雙方確認']];return '<details class="pending-overview"><summary>報價前待確認 '+quote.length+' 項</summary><p>依預設分工整理，客戶選擇開發方建議仍需共同確認。以下不代表已承諾功能。</p>'+groups.map(([id,label])=>{const items=quote.filter(p=>(p.owner||'共同確認')===id);return '<h4>'+label+'（'+items.length+'）</h4>'+(items.length?'<ul>'+items.map(p=>'<li>'+esc(p.group+'｜'+p.label)+' <button type="button" class="pending-link" data-pending-id="'+esc(p.id)+'">前往確認 →</button></li>').join('')+'</ul>':'<p>目前無</p>');}).join('')+'</details>';}
 function reviewUI(){
@@ -171,7 +178,7 @@ function bindReview(){
  $('exportWord').onclick=()=>{try{download(basename+'-網站需求書.docx',window.BLACKSHOP_DOCX.build(reportModel()),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');$('exportStatus').textContent='Word 需求書下載已開始。';}catch(err){$('exportStatus').textContent='Word 匯出失敗，請使用 HTML 或列印 PDF。';console.error(err);}};
  $('exportHtml').onclick=()=>{download(basename+'-網站需求書.html',reportDocument(),'text/html;charset=utf-8');$('exportStatus').textContent='需求書下載已開始。請將檔案附於 Email 寄出。';};
  $('printReport').onclick=()=>window.print();
- $('exportJson').onclick=()=>{const snapshot={schemaVersion:2,definitionVersion:'universal-v10.0.0',layoutEstimate:C.layoutEstimate(state),suggestedScreens:C.screens(state),documentRevision:state.revision,status:'initial-intake',revisionHistory:state.revisionHistory,checks:C.checks(state),pendingItems:C.pending(D,state),requestId:state.id,createdAt:state.createdAt,generatedAt:new Date().toISOString(),projectType:state.type,projectTypeLabel:typeName(),answers:activeAnswers([...D.base,...D.design,...D.technical,...D.planning],state.answers),scope:D.modules.map(m=>({id:m.id,label:m.name,status:state.scope[m.id]||'unselected',statusLabel:statusName(state.scope[m.id]),...((state.scope[m.id]==='need'||state.scope[m.id]==='unsure')?{answers:activeAnswers(m.questions,state.details[m.id]||{},m.id)}:{})})),sections:reportModel().sections};download(basename+'-需求資料.json',JSON.stringify(snapshot,null,2),'application/json;charset=utf-8');};
+ $('exportJson').onclick=()=>{const snapshot={schemaVersion:2,definitionVersion:'universal-v11.0.0',layoutEstimate:C.layoutEstimate(state),suggestedScreens:C.screens(state),documentRevision:state.revision,status:'initial-intake',revisionHistory:state.revisionHistory,checks:C.checks(state),pendingItems:C.pending(D,state),requestId:state.id,createdAt:state.createdAt,generatedAt:new Date().toISOString(),projectType:state.type,projectTypeLabel:typeName(),answers:activeAnswers([...D.base,...D.design,...D.technical,...D.planning],state.answers),scope:D.modules.map(m=>({id:m.id,label:m.name,status:state.scope[m.id]||'unselected',statusLabel:statusName(state.scope[m.id]),...((state.scope[m.id]==='need'||state.scope[m.id]==='unsure')?{answers:activeAnswers(m.questions,state.details[m.id]||{},m.id)}:{})})),sections:reportModel().sections};download(basename+'-需求資料.json',JSON.stringify(snapshot,null,2),'application/json;charset=utf-8');};
  $('copySummary').onclick=async()=>{try{await navigator.clipboard.writeText(summaries());$('exportStatus').textContent='已複製摘要。請記得附上完整需求書。';}catch{$('exportStatus').textContent='剪貼簿無法使用，請下載需求書或手動複製下方內容。';}};
  $('emailLink').href='mailto:nicoliu930226@gmail.com?subject='+encodeURIComponent('網站需求 '+state.id)+'&body='+encodeURIComponent(summaries()+'\n\n（請附上已下載的完整需求書）');
 }
@@ -184,7 +191,7 @@ function render(){
  $('sideProgressText').textContent='目前第 '+(s+1)+' 步，共 7 步';$('mobileProgressText').textContent='第 '+(s+1)+'／7 步　'+names[s];
  let content='';
  if(s===0)content=typeCards()+'<h2 class="subheading">專案與聯絡資料</h2>'+fields(D.base,state.answers)+'<p class="small-note">請勿填寫密碼、金流金鑰或其他敏感憑證。聯絡資訊可先留空。</p>';
- if(s===1)content=fields(D.design,state.answers);
+ if(s===1)content=fields(D.design,state.answers)+(state.maxStep>=2?'<div id="liveChecks">'+checksUI()+'</div>':'');
  if(s===2)content='<div id="layoutLive">'+layoutUI()+'</div>'+scopeUI()+'<div id="liveChecks">'+checksUI()+'</div>';
  if(s===3)content='<div id="layoutLive">'+layoutUI()+'</div>'+detailsUI()+'<div id="liveChecks">'+checksUI()+'</div>';
  if(s===4)content=fields(D.technical,state.answers);
@@ -203,11 +210,12 @@ function valid(){
  if(bad){bad.focus();$('error').textContent='請檢查欄位格式（例如 Email、網址或非負整數）。';return false;}
  return true;
 }
-function go(s,keepGuide=false){if(s>state.step&&!valid())return;if(!keepGuide)guidance=null;state.step=Math.max(0,Math.min(6,s));state.maxStep=Math.max(state.maxStep,state.step);render();window.scrollTo({top:0,behavior:'instant'});}
+function go(s,keepGuide=false){if(s>state.step&&!valid())return;resolutionMessage='';lastResolution=null;if(!keepGuide)guidance=null;state.step=Math.max(0,Math.min(6,s));state.maxStep=Math.max(state.maxStep,state.step);render();window.scrollTo({top:0,behavior:'instant'});}
 $('wizardForm').addEventListener('submit',e=>{e.preventDefault();if(state.step<6)go(state.step+1);});
 $('prev').onclick=()=>go(state.step-1);
 function refreshChecks(){for(const el of $('stepContent').querySelectorAll('[data-module-panel]')){const m=el.dataset.modulePanel,p=C.pending(D,state).filter(x=>x.id.startsWith(m+':')).length;const counter=el.querySelector('summary small');if(counter)counter.textContent=statusName(state.scope[m])+' · '+p+' 項待確認';}const layout=$('layoutLive');if(layout)layout.innerHTML=layoutUI();const live=$('liveChecks');if(live)live.innerHTML=checksUI();updateGuide();}
-function change(e){const el=e.target;
+function change(e){const el=e.target;if(el.matches('[data-action-input]'))return;
+ if(el.matches('[data-field]')||el.matches('[data-scope]')||el.matches('[data-type-choice]')||el.matches('[data-quick-check]')){resolutionMessage='';lastResolution=null;}
  if(el.matches('[data-quick-check]')){
   const map=quickFields[el.dataset.quickCheck];if(!map||!el.value)return;
   const [module,key]=map,q=D.modules.find(m=>m.id===module)?.questions.find(x=>x.id===key);
@@ -227,8 +235,9 @@ function change(e){const el=e.target;
   if(el.checked){if(q?.exclusive?.includes(el.value))selected.clear();else for(const x of q?.exclusive||[])selected.delete(x);selected.add(el.value);}
   else selected.delete(el.value);
   store[id]=[...selected];
+  if(prefix==='main'&&id==='pages'&&el.value==='會員中心'&&el.checked&&state.answers.memberPresentation!=='使用既有會員平台（需確認整合方式）')state.answers.memberPresentation='獨立會員中心頁';
  }
- else if(el.type==='radio'){if(el.checked)store[id]=el.value;}
+ else if(el.type==='radio'){if(el.checked){store[id]=el.value;if(prefix==='main'&&id==='memberPresentation'){const pages=new Set(Array.isArray(state.answers.pages)?state.answers.pages:[]);if(el.value==='獨立會員中心頁')pages.add('會員中心');else if(el.value==='放在其他頁面的區塊或彈窗')pages.delete('會員中心');state.answers.pages=[...pages];}}}
  else store[id]=el.value;
  save();
  if(['checkbox','radio'].includes(el.type)){const value=el.value;const key=el.name;render();Array.from($('stepContent').querySelectorAll('input')).find(x=>x.name===key&&x.value===value)?.focus({preventScroll:true});}else refreshChecks();
@@ -246,7 +255,40 @@ function goPending(id){
  guidance={pending:true,check:{id:p.id,why:p.reason,suggest:'可依實際狀況選擇，或請開發方提出方案；未確認內容仍會列入需求書。'},step:p.step,target:id,label:p.label,returnStep:state.step};
  go(p.step,true);const f=$('stepContent').querySelector?.('[data-field-target="'+id+'"]');f?.scrollIntoView({block:'center'});f?.querySelector('input,select,textarea')?.focus({preventScroll:true});
 }
+function showResolution(message){resolutionMessage=message;render();const f=document.getElementById('resolutionFeedback');f?.focus?.({preventScroll:true});f?.scrollIntoView?.({block:'nearest'});}
+function resolveCheck(button){
+ const id=button.dataset.resolveCheck,choice=button.dataset.resolveAction;
+ const a=C.resolutionActions(state,id).find(x=>x.id===choice);if(!a)return;
+ let value;
+ if(a.input){
+  const field=button.closest('[data-resolution-card]')?.querySelector('[data-action-input="'+choice+'"]');
+  if(!field||!field.value||field.checkValidity?.()===false){field?.reportValidity?.();field?.focus?.();$('error').textContent='請先填寫有效的資料再儲存。';return;}
+  value=field.value;
+ }
+ const result=C.applyResolution(state,id,choice,value);
+ if(!result){$('error').textContent='無法套用，請檢查填寫內容。';return;}
+ lastResolution={kind:'action',undo:result.undo};
+ const remains=C.checks(state).some(c=>c.id===id);
+ showResolution('已套用：'+result.title+'。'+(remains?'這項仍須確認，請查看更新後的提醒。':'這項提醒已解除。'));
+}
+function deferCheck(id){
+ if(!C.checks(state).some(c=>c.id===id))return;
+ state.deferredChecks=state.deferredChecks||{};
+ state.deferredChecks[id]=true;lastResolution={kind:'defer',id};
+ showResolution('已留待開發方確認，原有需求不變，這項仍會列入需求書。');
+}
+function undoLast(){
+ if(!lastResolution)return;
+ if(lastResolution.kind==='action')C.undoResolution(state,lastResolution.undo);
+ else if(lastResolution.kind==='defer')delete state.deferredChecks[lastResolution.id];
+ lastResolution=null;showResolution('已復原上一次修改。');
+}
 $('stepContent').addEventListener('click',e=>{
+ const r=e.target.closest('[data-resolve-check]');if(r){resolveCheck(r);return;}
+ const d=e.target.closest('[data-defer-check]');if(d){deferCheck(d.dataset.deferCheck);return;}
+ const o=e.target.closest('[data-reopen-check]');if(o){if(state.deferredChecks)delete state.deferredChecks[o.dataset.reopenCheck];lastResolution=null;showResolution('已重新開啟這項提醒。');return;}
+ if(e.target.closest('[data-undo-resolution]')){undoLast();return;}
+
  const p=e.target.closest('[data-pending-id]');if(p){goPending(p.dataset.pendingId);return;}
  const b=e.target.closest('[data-check-id]');if(b){goCheck(b.dataset.checkId,Number(b.dataset.checkTarget));return;}
  if(e.target.closest('[data-return-guidance]')&&guidance){go(guidance.returnStep);return;}
@@ -255,7 +297,7 @@ $('stepContent').addEventListener('click',e=>{
 $('stepContent').addEventListener('toggle',e=>{const el=e.target;if(el.matches?.('[data-module-panel]')&&expandedModules&&el.isConnected!==false){if(el.open)expandedModules.add(el.dataset.modulePanel);else expandedModules.delete(el.dataset.modulePanel);}},true);
 $('stepContent').addEventListener('input',e=>{if(!['checkbox','radio','select-one'].includes(e.target.type))change(e);});
 $('stepContent').addEventListener('change',change);
-function reset(){if(!confirm('確定要清除目前需求草稿？已下載的檔案不受影響。'))return;try{localStorage.removeItem(KEY)}catch{}guidance=null;expandedModules=null;state=fresh();render();window.scrollTo(0,0);}
+function reset(){if(!confirm('確定要清除目前需求草稿？已下載的檔案不受影響。'))return;try{localStorage.removeItem(KEY)}catch{}guidance=null;expandedModules=null;lastResolution=null;resolutionMessage='';state=fresh();render();window.scrollTo(0,0);}
 $('clearDraft').onclick=reset;$('mobileClear').onclick=reset;
 render();
 })();

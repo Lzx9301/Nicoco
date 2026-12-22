@@ -206,5 +206,10 @@ design.push({...q('screenReview','你希望如何安排這些網站內容？','r
 for(const [list,ids] of [[design,['pageMap','refs']],[planning,['budgetNote','excluded']],[technical,['stack']]])for(const item of list)if(ids.includes(item.id)){item.optional=true;item.note=true;}
 for(const item of technical)if(['existingAccess','migrationScope','targets'].includes(item.id))item.owner='開發方建議';
 for(const mod of modules)for(const item of mod.questions)if(!item.structured&&!item.note&&['media','attachmentRules','volume','data','owner','provider','resources','workflow','exceptions','priority','acceptanceScenario'].includes(item.id)&&item.type==='textarea')item.owner='共同確認';
+design.splice(1,0,{...q('memberPresentation','會員功能要放在哪裡？','radio',['獨立會員中心頁','放在其他頁面的區塊或彈窗','使用既有會員平台（需確認整合方式）','待討論'],'選獨立頁會勾選會員中心；選區塊或彈窗則不另設頁。外部平台的整合仍需確認。'),optional:true});
+base.push({...q('landingArrangement','一頁式網站與功能畫面的安排','radio',['一頁式首頁＋其他功能畫面','待討論']),optional:true});
+base.push({...q('salesArrangement','不使用網站內訂單系統時的銷售方式','radio',['外部購物連結或人工接單','待討論']),optional:true});
+technical.push({...q('migrationArrangement','全新網站是否仍要搬移舊資料？','radio',['全新網站但搬移舊資料','待討論']),optional:true});
+extend('booking',[{...q('depositArrangement','訂金人工收款方式','radio',['人工收款與核對','待討論']),optional:true}]);
 window.NICOCO_FORM={types,statuses,base,design,modules,technical,planning};
 })();
