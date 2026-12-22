@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),C=require('../requirement-checks.js');
+const draft={answers:{pages:['首頁','產品／服務','商品詳情','聯絡我們','購物車／結帳','會員中心'],uniquePages:'2'},scope:{forms:'need',commerce:'need',members:'need',admin:'need',notify:'need',payment:'later',shipping:'later'},details:{forms:{channels:['聯絡表單']},commerce:{features:['購物車','訂單查詢','退換貨'],checkoutMode:'人工轉帳／核帳'}}};
+const old=JSON.stringify(draft),r=C.screens(draft);
+assert.equal(JSON.stringify(draft),old);
+assert.equal(r.filter(x=>x.label==='購物車與結帳').length,1);
+assert.equal(r.filter(x=>x.label==='會員中心').length,1);
+assert.ok(r.find(x=>x.id==='cart').selected);
+assert.ok(r.find(x=>x.id==='auth'&&!x.selected));
+assert.ok(r.find(x=>x.group==='admin'&&x.source==='admin'));
+assert.ok(r.find(x=>x.group==='background'&&x.source==='notify'));
+assert.ok(!r.some(x=>['payment','shipping'].includes(x.source)));
+assert.ok(r.find(x=>x.id==='cart').description.includes('收款方式依你選的方案'));
+const simple=C.screens({answers:{pages:['首頁','關於我們']},scope:{commerce:'later',admin:'no'},details:{}});
+assert.deepEqual(simple.map(x=>x.group),['public','public']);
+assert.equal(simple.length,2);
+const ext={...draft,details:{...draft.details,commerce:{...draft.details.commerce,checkoutMode:'外部商城／付款連結'}}};
+assert.ok(C.screens(ext).find(x=>x.id==='cart').description.includes('外部商城'));
+console.log('PASS V9: grouped customer-facing content, flows, admin/background; merged duplicates; selected/suggested labels, no future features, and no draft mutation.');

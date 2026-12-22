@@ -15,32 +15,39 @@ const payNotifyResolved=s=>directPayNotification.includes(val(s,'notify','paymen
 const shipNotifyResolved=s=>directShipNotification.includes(val(s,'notify','shippingSource'))||(val(s,'notify','shippingSource')==='網站後台人工更新出貨後自動通知'&&need(s,'admin'));
 const moduleIds=['forms','content','members','commerce','payment','shipping','invoice','booking','admin','notify','report','integration','custom'];
 const moduleCode=id=>'F-'+String(moduleIds.indexOf(id)+1).padStart(3,'0');
-/* Suggested screen/operation groups, not a count of billable page templates. */
+/* Suggested site structure. These are discussion items, not billable pages. */
 function screens(s){
- const a=s.answers, rows=[], seen=new Set();
- const add=(id,label,source,kind)=>{if(!seen.has(id)){seen.add(id);rows.push({id,label,source,kind});}};
- for(const page of Array.isArray(a.pages)?a.pages:[]){if(!/待討論/.test(page))add('page:'+page,page,'客戶已勾選','預計頁面／區塊');}
- const by=(mod,id,label,kind='功能畫面／區塊')=>{if(need(s,mod))add(id,label,mod,kind);};
- by('forms','forms-flow','聯絡／詢問表單、送出成功與失敗','表單操作狀態');
- by('members','auth','註冊／登入、驗證及帳號異常','會員操作流程');
- by('members','account','會員資料／帳號管理','會員操作流程');
- if(need(s,'commerce')){
-  if(!has(a.pages,'商品詳情'))add('product','商品列表／詳情','commerce','商品展示');
-  if(has(val(s,'commerce','features'),'購物車')||has(a.pages,'購物車／結帳'))add('cart','購物車／結帳、收件與訂單確認','commerce','購物流程');
-  else add('checkout','下單／收款流程（或外部連結）','commerce','購物流程');
-  if(has(val(s,'commerce','features'),'訂單查詢'))add('order-lookup','訂單查詢／詳情','commerce','訂單操作流程');
-  if(has(val(s,'commerce','features'),'退換貨'))add('returns','退換貨申請／人工聯絡流程','commerce','訂單操作流程');
+ const a=s.answers, rows=[], picked=Array.isArray(a.pages)?a.pages:[];
+ const add=(id,label,source,group,description,selected=false)=>rows.push({id,label,source,group,description,selected,kind:group});
+ const pageHelp={'首頁':'訪客打開網站時看到的第一個畫面。','關於我們':'認識品牌、理念及團隊。','產品／服務':'查看你提供的商品或服務。','商品詳情':'查看單項商品的照片、說明、價格等資訊。','作品／案例':'瀏覽歷年作品或服務案例。','最新消息':'瀏覽近期活動和公告。','文章':'閱讀網站文章或專欄。','常見問題':'找到常見問題與解答。','聯絡我們':'查看聯絡方式，或透過表單詢問。','政策及條款':'查看隱私權、服務或購物相關條款。'};
+ const interactive=['會員中心','購物車／結帳','預約／報名','404／特殊狀態頁'];
+ for(const page of picked){if(!interactive.includes(page)&&!/待討論/.test(page))add('page:'+page,page,'客戶已勾選','public',pageHelp[page]||'呈現你希望訪客看到的內容。',true);}
+ const by=(mod,id,label,group,desc,selected=false)=>{if(need(s,mod)||selected)add(id,label,mod,group,desc,selected);};
+ if(need(s,'commerce')&&!has(picked,'商品詳情'))add('product','商品詳情','commerce','public','讓訪客查看單項商品的介紹與價格；可與商品列表共用頁面。');
+ if(need(s,'forms')){
+  const channels=val(s,'forms','channels');
+  if(!filled(channels)||has(channels,'聯絡表單')||has(channels,'附件上傳')||has(channels,'待討論'))add('forms-flow','聯絡表單','forms','customer','顧客填寫資料 → 送出詢問 → 看到成功或失敗提示。可以放在聯絡頁，不一定另做一頁。');
+  else add('forms-flow','聯絡方式','forms','customer','依已選方式與店家聯絡，例如電話、Email 或 LINE；不一定需要獨立表單。');
  }
- by('payment','pay','付款成功、失敗、待付款狀態','交易操作狀態');
- by('shipping','shipping','配送方式、出貨追蹤與異常','配送操作流程');
- by('booking','booking','預約選時段、資料填寫與確認','預約操作流程');
- by('admin','admin','後台登入、資料清單、操作與權限','後台操作畫面');
- by('content','content','內容編輯、公開與管理流程','內容管理畫面');
- by('invoice','invoice','發票相關資料與開立流程','發票操作流程');
- by('notify','notify','通知觸發、必要紀錄與失敗處理','通知流程（未必需要頁面）');
- by('report','report','報表、篩選與資料交換','報表操作畫面');
- by('integration','integration','資料交換與同步異常處理','整合流程（未必需要頁面）');
- by('custom','custom','特殊客製化流程（待訪談）','客製化操作流程');
+ if(need(s,'members'))add('auth','註冊／登入','members','customer','顧客建立帳號或登入；驗證、忘記密碼等依所選功能確認。');
+ by('members','account','會員中心','customer','顧客登入後查看或管理自己的會員資料；不一定是獨立頁面。',has(picked,'會員中心'));
+ if(need(s,'commerce')||has(picked,'購物車／結帳')){
+  const cart=has(val(s,'commerce','features'),'購物車')||has(picked,'購物車／結帳'),external=val(s,'commerce','checkoutMode')==='外部商城／付款連結';
+  add(cart?'cart':'checkout',cart?'購物車與結帳':'下單方式','commerce','customer',external?'顧客依約定方式前往外部商城或付款頁，確認哪些步驟由本網站處理。':cart?'挑選商品 → 確認購物車 → 填寫訂單資料 → 送出訂單。收款方式依你選的方案。':'顧客選擇商品，再依你選的人工或線上下單方式確認訂單。',has(picked,'購物車／結帳'));
+  if(has(val(s,'commerce','features'),'訂單查詢'))add('order-lookup','查詢訂單','commerce','customer','顧客查看訂單內容及已確認的付款、出貨等資訊。');
+  if(has(val(s,'commerce','features'),'退換貨'))add('returns','退換貨','commerce','customer','顧客依選擇的方式提出申請或聯絡店家，是否有獨立申請頁仍待確認。');
+ }
+ by('payment','pay','線上付款結果','customer','顧客付款後知道成功、失敗或等待付款；可能與結帳共用畫面。');
+ by('shipping','shipping','配送與出貨','customer','顧客選擇配送方式，依約定查詢出貨資訊；不一定需要獨立頁面。');
+ by('booking','booking','預約／報名','customer','顧客選擇時段或活動 → 填寫資料 → 確認預約。',has(picked,'預約／報名'));
+ if(has(picked,'404／特殊狀態頁'))add('page:404／特殊狀態頁','找不到頁面或操作失敗','客戶已勾選','customer','遇到不存在的網址或操作失敗時顯示提示，依需求設計。',true);
+ by('admin','admin','店家管理後台','admin','店家登入後，依選擇的功能管理資料，例如商品、訂單或會員。顧客看不到。');
+ by('content','content','更新網站內容','admin','店家編輯文章、公告或網站內容；使用本網站後台或外部工具待確認。');
+ by('invoice','invoice','發票處理','admin','店家依約定方式開立、查詢或處理發票。');
+ by('report','report','查看與下載報表','admin','店家查看營運資料、篩選或下載需要的報表。');
+ by('notify','notify','自動或人工通知','background','依你選擇的管道、對象與事件發送訊息，不一定另做頁面。');
+ by('integration','integration','與其他系統交換資料','background','依約定方式同步外部平台資料或處理同步失敗，不一定另做頁面。');
+ by('custom','custom','其他特殊功能','background','由你與開發方共同確認實際操作流程及是否需要畫面。');
  return rows;
 }
 function checks(s){
@@ -48,7 +55,7 @@ function checks(s){
  const add=(id,label,why,suggest,step=2,priority='報價前')=>out.push({id,label,why,suggest,step,priority});
  if(s.type==='landing'&&(need(s,'commerce')||need(s,'members')||need(s,'booking')||need(s,'admin')))add('landing-system','一頁式網站含系統功能','選擇一頁式，但另有需獨立流程或後台的模組。','確認是否為一頁式入口＋其他操作頁面，或調整網站類型；不要只按一頁版型估價。',0);
  if(Number(a.uniquePages)===1&&has(a.pages,'商品詳情')&&has(a.pages,'購物車／結帳'))add('page-count','版型與購物頁面','只填 1 種獨立版型，但選擇商品詳情與購物車／結帳。','確認共用版型、獨立頁面、彈窗及成功／失敗狀態是否另計。',1);
- if(filled(a.uniquePages)&&Number(a.uniquePages)<=2&&(need(s,'commerce')||need(s,'members')||need(s,'admin')||need(s,'booking'))&&a.screenReview!=='已與開發方確認各功能畫面範圍')add('screen-review','低版型數量與功能畫面','目前填寫 '+a.uniquePages+' 種獨立版型，但有會員、訂單、預約或後台等操作流程。','請檢視系統推導的建議畫面清單，與開發方確認獨立頁面、共用版型、彈窗與操作狀態；不直接將畫面數當成報價頁數。',1);
+ if(filled(a.uniquePages)&&Number(a.uniquePages)<=2&&(need(s,'commerce')||need(s,'members')||need(s,'admin')||need(s,'booking'))&&a.screenReview!=='已與開發方確認各功能畫面範圍')add('screen-review','網站畫面可能需要再確認','目前填寫 '+a.uniquePages+' 種獨立版型，但有會員、訂單、預約或後台等操作流程。','看看下方網站架構，和開發方討論哪些內容放同一頁、哪些需要另外設計。這不是報價頁數。',1);
  if(need(s,'members')&&!has(a.pages,'會員中心')&&a.screenReview!=='已與開發方確認各功能畫面範圍')add('member-screen','會員操作畫面尚未列出','本期需要會員功能，但預計頁面未勾選會員中心。','確認註冊、登入與會員資料是獨立頁面、嵌入區塊、彈窗或外部服務。',1);
  if(need(s,'commerce')&&val(s,'commerce','stock_deduct')==='不需要庫存管理'&&has(val(s,'commerce','stock_fields'),'庫存數量'))add('stock-choice','庫存管理方式','選擇商品需有庫存數量，但不需要庫存管理。','確認是只顯示庫存數量（人工更新），還是需要扣除與回補庫存；可保留供訪談確認。',3);
  if(has(a.goals,'線上銷售')&&!need(s,'commerce'))add('sales','線上銷售方式','網站目的包含線上銷售，但商品與訂單模組不在本期。','確認為外部購物連結、人工接單，或本期增加商品訂單模組。');

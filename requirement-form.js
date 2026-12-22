@@ -93,17 +93,27 @@ function detailsUI(){
  return '<p class="small-note">按功能名稱展開填寫；完成後可收合，再選下一個功能。尚未決定的內容可留待訪談。</p>'+mods.map(m=>'<details class="detail-panel module-panel" data-module-panel="'+esc(m.id)+'"'+(expandedModules.has(m.id)?' open':'')+'><summary><span>'+esc(m.name)+'</span><small>'+esc(statusName(state.scope[m.id]))+' · '+pending.filter(p=>p.id.startsWith(m.id+':')).length+' 項待確認</small></summary><div class="module-fields">'+fields(m.questions,state.details[m.id]||{},m.id)+'</div></details>').join('');
 }
 function tableRows(qs,data,prefix='main'){return qs.filter(q=>C.visible(q,data,prefix,state)&&(!q.note||filled(data[q.id]))).map(q=>{const pending=C.pending(D,state).some(x=>x.id===prefix+':'+q.id);return [q.label,filled(data[q.id])?display(data[q.id]):pending?'待確認':'未提供（選填）',pending];});}
-const screenSources={forms:'聯絡表單',members:'會員',commerce:'商品／訂單',payment:'金流',shipping:'物流',booking:'預約',admin:'管理後台',content:'內容管理',invoice:'發票',notify:'通知',report:'報表',integration:'整合',custom:'客製化'};
-function screenRows(){const rows=C.screens(state);return rows.length?rows.map(r=>[r.label,r.kind+'｜'+(screenSources[r.source]||r.source)+'；呈現方式及工作量待確認']):[['尚未選擇頁面或本期功能','請完成頁面及功能範圍選擇。']];}
+const screenGroups=[
+ {id:'public',label:'客人會看到的網站',desc:'訪客可以瀏覽的內容。可分成不同頁，也可以放在同一頁。'},
+ {id:'customer',label:'客人使用網站時的操作',desc:'例如登入、填表單或購物。這些是使用流程，不等於每個流程都要另外做一頁。'},
+ {id:'admin',label:'你和店家員工使用的管理工具',desc:'只有獲授權的人使用，與對外網站分開。'},
+ {id:'background',label:'網站背後的功能',desc:'通知或資料交換等工作，有些完全不需要另外設計頁面。'}
+];
+const groupLabel=id=>screenGroups.find(g=>g.id===id)?.label||'待確認';
+function screenRows(){const rows=C.screens(state);return rows.length?screenGroups.flatMap(g=>rows.filter(r=>r.group===g.id).map(r=>[g.label+'｜'+r.label,(r.selected?'已勾選網站內容':'依本期功能建議')+'；'+r.description+'（實際呈現與工作量待確認）'])):[['尚未選擇頁面或本期功能','請完成頁面及功能範圍選擇。']];}
 function screenUI(){
  const rows=C.screens(state);if(!rows.length)return '';
- return '<details class="screen-suggestions"'+(state.step===6?' open':'')+'><summary>建議頁面與操作流程（'+rows.length+' 組）</summary><p>依已選頁面與本期功能推導，僅供確認。可能共用版型、用彈窗或由外部系統處理，並非確定的頁面數、更不是自動報價。</p><ul>'+rows.map(r=>'<li><b>'+esc(r.label)+'</b><small>'+esc(r.kind+'｜'+(screenSources[r.source]||r.source))+'</small></li>').join('')+'</ul>'+(state.step!==1?'<button type="button" class="button secondary small" data-go-step="1">回頁面與設計確認 →</button>':'')+'</details>';
+ const cards=screenGroups.map(g=>{
+  const items=rows.filter(r=>r.group===g.id);if(!items.length)return '';
+  return '<section class="site-plan-group site-plan-'+g.id+'"><div class="plan-group-head"><h4>'+esc(g.label)+'</h4><p>'+esc(g.desc)+'</p></div><div class="plan-items">'+items.map(r=>'<article class="plan-item"><div class="plan-item-heading"><strong>'+esc(r.label)+'</strong><span class="plan-tag '+(r.selected?'chosen':'suggested')+'">'+(r.selected?'你已勾選':'依功能建議')+'</span></div><p>'+esc(r.description)+'</p></article>').join('')+'</div></section>';
+ }).join('');
+ return '<details class="screen-suggestions site-plan"'+(state.step===6?' open':'')+'><summary>你的網站大概會有哪些內容？</summary><div class="plan-intro"><p>這是根據你的選擇整理的網站架構，讓你確認內容有沒有漏掉。<strong>不是確定的頁數，也不是報價。</strong></p></div><div class="plan-groups">'+cards+'</div><div class="plan-bottom"><p>不確定哪些需要獨立頁面沒關係，開發方會協助規劃。建議項目不會自動加入你的需求或收費。</p><div class="plan-actions">'+(state.step!==1?'<button type="button" class="button secondary small" data-go-step="1">調整網站頁面</button>':'')+(state.step!==2?'<button type="button" class="button secondary small" data-go-step="2">調整需要的功能</button>':'')+'</div></div></details>';
 }
 function reportSections(){
  const sections=[
  {title:'一、基本資料與網站目的',rows:[['網站類型',typeName(),!state.type],...tableRows(D.base,state.answers)]},
  {title:'二、頁面、設計與內容',rows:tableRows(D.design,state.answers)},
- {title:'建議頁面與操作流程（非報價頁數）',rows:screenRows()},
+ {title:'網站架構與建議內容（非報價頁數）',rows:screenRows()},
  {title:'三、功能範圍初步確認',rows:D.modules.map(m=>[m.name,statusName(state.scope[m.id]),!state.scope[m.id]||state.scope[m.id]==='unsure'])}
  ];
  activeModules().forEach(m=>sections.push({title:'功能細節：'+C.moduleCode(m.id)+' '+m.name,rows:[['範圍',statusName(state.scope[m.id]),state.scope[m.id]==='unsure'],...tableRows(m.questions,state.details[m.id]||{},m.id)]}));
@@ -156,7 +166,7 @@ function bindReview(){
  $('exportWord').onclick=()=>{try{download(basename+'-網站需求書.docx',window.BLACKSHOP_DOCX.build(reportModel()),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');$('exportStatus').textContent='Word 需求書下載已開始。';}catch(err){$('exportStatus').textContent='Word 匯出失敗，請使用 HTML 或列印 PDF。';console.error(err);}};
  $('exportHtml').onclick=()=>{download(basename+'-網站需求書.html',reportDocument(),'text/html;charset=utf-8');$('exportStatus').textContent='需求書下載已開始。請將檔案附於 Email 寄出。';};
  $('printReport').onclick=()=>window.print();
- $('exportJson').onclick=()=>{const snapshot={schemaVersion:2,definitionVersion:'universal-v8.0.0',suggestedScreens:C.screens(state),documentRevision:state.revision,status:'initial-intake',revisionHistory:state.revisionHistory,checks:C.checks(state),pendingItems:C.pending(D,state),requestId:state.id,createdAt:state.createdAt,generatedAt:new Date().toISOString(),projectType:state.type,projectTypeLabel:typeName(),answers:activeAnswers([...D.base,...D.design,...D.technical,...D.planning],state.answers),scope:D.modules.map(m=>({id:m.id,label:m.name,status:state.scope[m.id]||'unselected',statusLabel:statusName(state.scope[m.id]),...((state.scope[m.id]==='need'||state.scope[m.id]==='unsure')?{answers:activeAnswers(m.questions,state.details[m.id]||{},m.id)}:{})})),sections:reportModel().sections};download(basename+'-需求資料.json',JSON.stringify(snapshot,null,2),'application/json;charset=utf-8');};
+ $('exportJson').onclick=()=>{const snapshot={schemaVersion:2,definitionVersion:'universal-v9.0.0',suggestedScreens:C.screens(state),documentRevision:state.revision,status:'initial-intake',revisionHistory:state.revisionHistory,checks:C.checks(state),pendingItems:C.pending(D,state),requestId:state.id,createdAt:state.createdAt,generatedAt:new Date().toISOString(),projectType:state.type,projectTypeLabel:typeName(),answers:activeAnswers([...D.base,...D.design,...D.technical,...D.planning],state.answers),scope:D.modules.map(m=>({id:m.id,label:m.name,status:state.scope[m.id]||'unselected',statusLabel:statusName(state.scope[m.id]),...((state.scope[m.id]==='need'||state.scope[m.id]==='unsure')?{answers:activeAnswers(m.questions,state.details[m.id]||{},m.id)}:{})})),sections:reportModel().sections};download(basename+'-需求資料.json',JSON.stringify(snapshot,null,2),'application/json;charset=utf-8');};
  $('copySummary').onclick=async()=>{try{await navigator.clipboard.writeText(summaries());$('exportStatus').textContent='已複製摘要。請記得附上完整需求書。';}catch{$('exportStatus').textContent='剪貼簿無法使用，請下載需求書或手動複製下方內容。';}};
  $('emailLink').href='mailto:nicoliu930226@gmail.com?subject='+encodeURIComponent('網站需求 '+state.id)+'&body='+encodeURIComponent(summaries()+'\n\n（請附上已下載的完整需求書）');
 }

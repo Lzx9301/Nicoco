@@ -71,3 +71,28 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .module-panel>summary::-webkit-details-marker{display:none}
 .module-panel>summary small{font-size:12px;font-weight:400;color:#67757c;margin-left:auto}
 .module-panel[open]>.module-fields{margin-top:18px;border-top:1px solid #e1ddd5;padding-top:18px}
+
+/* V9: readable site structure, separating customer-facing and internal work. */
+.screen-suggestions.site-plan{background:#f9f8f3;border:1px solid #d3d7d5;padding:20px;color:var(--text,#383d3d)}
+.site-plan>summary{font-size:17px;color:#303b40;font-weight:750;line-height:1.6}
+.site-plan .plan-intro p{font-size:13px;color:#586367;margin:12px 0 18px;line-height:1.8}
+.plan-groups{display:grid;grid-template-columns:1fr;gap:14px}
+.site-plan-group{background:#fff;border:1px solid #daddd9;border-radius:12px;overflow:hidden}
+.plan-group-head{background:#eef1f2;padding:13px 15px;border-bottom:1px solid #dce0e0}
+.site-plan-public .plan-group-head{background:#f1efe6}
+.site-plan-admin .plan-group-head{background:#eeebf2}
+.site-plan-background .plan-group-head{background:#f0f0ed}
+.plan-group-head h4{font-size:15px;margin:0;color:#343e43;font-weight:750}
+.site-plan .plan-group-head p{margin:5px 0 0;font-size:12.5px;color:#646b6b;line-height:1.6}
+.plan-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:3px 15px}
+.plan-item{min-width:0;padding:13px 8px;border-bottom:1px solid #eeede7}
+.plan-item-heading{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px}
+.plan-item-heading strong{font-size:14px;font-weight:700;color:#34434a}
+.plan-tag{font-size:10.5px;padding:3px 7px;border-radius:5px;white-space:nowrap}
+.plan-tag.chosen{background:#e5eee7;color:#43634e}
+.plan-tag.suggested{background:#e9edf1;color:#4e677a}
+.site-plan .plan-item p{margin:5px 0 0;font-size:12.5px;color:#626d70;line-height:1.65}
+.plan-bottom{margin-top:16px;border-top:1px solid #deded7;padding-top:12px}
+.plan-bottom p{margin:0 0 10px;color:#596267}
+.plan-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:580px){.screen-suggestions.site-plan{padding:13px}.plan-items{grid-template-columns:1fr;padding:0 12px}.plan-item{padding:11px 0}.plan-item:last-child{border-bottom:0}.plan-group-head{padding:12px}.site-plan>summary{font-size:16px}}
