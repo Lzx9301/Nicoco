@@ -18,7 +18,7 @@ vm.createContext(ctx);
 for(const f of ['requirement-form-data.js','requirement-checks.js','requirement-docx.js','requirement-help.js','requirement-form.js'])vm.runInContext(fs.readFileSync(path.join(base,f),'utf8'),ctx,{filename:f});
 const H=ctx.window.BLACKSHOP_HELP,D=ctx.window.NICOCO_FORM,C=ctx.window.BLACKSHOP_CHECKS;
 const get=()=>JSON.parse(raw),html=()=>el('stepContent').innerHTML;
-const ids=[...fs.readFileSync(path.join(base,'requirement-checks.js'),'utf8').matchAll(/add\('([^']+)'/g)].map(x=>x[1]);
+const ids=[...fs.readFileSync(path.join(base,'requirement-checks.js'),'utf8').split('function checks(s)')[1].split('function visible(')[0].matchAll(/add\('([^']+)'/g)].map(x=>x[1]);
 assert.equal(ids.length,Object.keys(H.targets).length);
 for(const id of ids){assert.ok(H.targets[id]?.length,id);
  for(const [step,target] of H.targets[id]){

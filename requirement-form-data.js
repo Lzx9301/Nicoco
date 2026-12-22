@@ -142,5 +142,69 @@ technical.push(q('ownership','網域、主機、資料庫、第三方帳號及�
 planning.push(q('revisionRounds','期望設計修改輪次','radio',['1 輪','2 輪','3 輪','希望協議','待討論']),q('handoffOwner','交付項目、格式與接收人','textarea'),q('warrantyPeriod','期望保固／維護期間','radio',['1 個月','3 個月','6 個月','1 年','另行討論','待討論']),q('maintenanceScope','需要的維護服務','multi',['原有已確認功能異常修復','安全性及版本更新','備份與還原','內容／資料更新協助','第三方服務異常排查','新功能或既有功能調整（另行評估）','待討論']),q('changes','需求變更與追加工作處理方式','radio',['新增或變更範圍先評估費用與時程','希望另訂維護／追加方案','待討論']),q('acceptanceMethod','期望驗收方式','multi',['測試環境操作','逐項驗收清單','手機／桌機測試','資料與權限測試','第三方交易測試（如適用）','待討論']),q('acceptanceDeadline','驗收回覆期限與未通過項目處理','textarea'));
 /* Concrete business-facing success scenarios for each selected module. */
 for(const m of modules)m.questions.push(q('acceptanceScenario','希望如何確認這項功能可以正常使用？','textarea',[],'例如：顧客填完表單後會收到確認訊息，管理者可查看紀錄。可留空，開發方訪談時共同制定。'));
+/* V8: choices based on business situations. Keep original text keys as optional
+   notes, never infer a selection from a previous client's free text. */
+const S='希望開發方建議（待確認）', U='尚未決定', O='其他（補充）', NA='不適用';
+const groups={main:[base,design,technical,planning],...Object.fromEntries(modules.map(m=>[m.id,[m.questions]]))};
+const pick=(prefix,id,definitions,owner='客戶確認')=>{
+ const list=groups[prefix].find(a=>a.some(x=>x.id===id)),i=list.findIndex(x=>x.id===id),old=list[i];
+ const qs=definitions.map(([suffix,label,type,opts,help='',extra={}])=>({...q(id+'_'+suffix,label,type,[...opts,S,U,O],help),structured:true,parent:id,owner,exclusive:[S,U,NA],...extra}));
+ old.optional=true;old.note=true;old.label+='（選填補充）';
+ list.splice(i,1,...qs,old);
+};
+const r=(k,l,o,h='',extra={})=>[k,l,'radio',o,h,extra],m=(k,l,o,h='',extra={})=>[k,l,'multi',o,h,extra];
+pick('main','success',[m('priority','希望網站上線後先做到什麼？',['讓新客戶了解品牌','讓顧客聯絡店家','讓顧客能下單','讓顧客能預約','讓會員使用專屬服務','讓店家自行管理資料'])]);
+pick('main','translations',[r('owner','翻譯內容由誰準備？',['客戶提供翻譯','開發方協助安排翻譯（另行評估）','雙方共同準備'])]);
+pick('forms','fields',[m('items','聯絡表單需要收集哪些資料？',['姓名','電話','Email','公司名稱','詢問類型','訊息內容','地址／門市','附件','同意隱私條款']),r('required','哪些欄位必填？',['至少一種聯絡方式與訊息','所有已選欄位必填','依欄位分別指定（待確認）'])]);
+pick('forms','flow',[m('actions','顧客送出表單後，希望發生哪些事？',['顯示送出成功訊息','通知店家 Email','寄確認信給顧客','後台留存表單','導向指定頁面','由店家人工回覆'])]);
+pick('forms','failureFlow',[m('actions','表單送出失敗或重複送出時如何處理？',['顯示錯誤並允許重試','防止重複送出','保留未送出的輸入內容','記錄失敗原因'])],'開發方建議');
+pick('content','editable',[m('items','希望自己修改哪些內容？',['文章與公告','首頁文字及圖片','服務項目','作品集','聯絡資訊','各頁區塊與順序'])]);
+pick('content','workflow',[m('actions','內容如何公開？',['編輯後直接發布','可先儲存草稿','由主管審核後發布','預約發布日期','分類與標籤'])]);
+pick('members','fields',[m('items','會員需要提供哪些資料？',['姓名','Email','手機','地址','生日','公司資料','自訂會員資料']),r('edit','會員可以修改自己的資料嗎？',['可修改一般資料','變更 Email／手機時需重新驗證','只能由店家修改'])]);
+pick('members','rules',[m('actions','會員資格與帳號管理方式',['自由註冊','人工審核後開通','會員自行停用或申請刪除','店家可停用帳號','分級或點數由店家管理','分級或點數自動計算'])]);
+pick('commerce','stock',[m('fields','每項商品需要哪些資訊？',['名稱與圖片','售價','規格（尺寸／顏色）','庫存數量','商品編號','商品描述','上下架狀態']),r('deduct','顧客下單後，何時扣除庫存？',['訂單成立時','確認收到款項時','店家手動調整','不需要庫存管理']),r('restore','訂單取消時如何回補庫存？',['自動回補','店家人工回補',NA],'若不管理庫存可選不適用。',{when:['stock_deduct',['訂單成立時','確認收到款項時','店家手動調整'],true]})]);
+pick('commerce','discount',[m('types','優惠如何使用？',['折價金額','百分比折扣','指定商品適用','滿額折扣','限制使用期限或次數']),r('combine','優惠能否一起使用？',['每張訂單只能使用一個優惠','可依條件疊加（待確認）','店家人工決定'])]);
+pick('commerce','order',[m('states','訂單需要哪些狀態？',['待付款','已付款','付款失敗','付款逾期','備貨中','已出貨','已完成','已取消','退款處理中','已退款']),r('cancel','顧客如何取消訂單？',['付款前可自行取消','由店家審核取消','只能聯絡店家人工處理','不提供網站取消功能']),r('return','退換貨如何處理？',['線上提出申請、店家審核','顧客聯絡店家人工處理','僅顯示退換貨規則',NA])]);
+pick('commerce','manualShippingRules',[m('recipient','下單時需要哪些收件資料？',['收件人姓名','收件電話','宅配地址','超商門市','自取時段']),m('fee','運費如何計算？',['固定運費','滿額免運','依地址或配送方式','依商品重量／件數','由店家確認後通知','不收運費'])]);
+pick('commerce','orderPermissions',[m('actions','管理者可如何調整訂單？',['未付款訂單可修改','已付款訂單只能調整出貨資料','取消訂單須留存紀錄','僅允許刪除測試訂單','修改時保留操作紀錄','特殊情況由管理員處理'])]);
+pick('commerce','initialData',[r('owner','商品資料與圖片由誰上架？',['客戶自行上架','開發方依約定數量代上架','客戶提供表格、開發方批次匯入','雙方分工'])]);
+pick('payment','rules',[m('actions','遇到付款異常時希望怎麼處理？',['付款失敗可重試','未付款到期取消或保留訂單','重複付款通知不可重複更新','取消後收到款項須人工確認','金額不符須告警','退款由店家確認'])]);
+pick('payment','owner',[r('account','金流商家帳號由誰申請？',['客戶自行申請並持有','開發方協助客戶申請','沿用客戶已有帳號']),r('fee','金流手續費由誰支付？',['客戶支付服務商','依方案另行協議'])]);
+pick('payment','reconciliation',[m('actions','需要哪些對帳或異常管理？',['後台查詢付款紀錄','匯出對帳資料','付款異常告警','店家人工核對','自動比對交易與訂單'])]);
+pick('shipping','provider',[r('account','物流服務帳號現況',['已有帳號','尚未申請','使用店家既有平台','僅人工出貨、不申請串接帳號'])]);
+pick('shipping','rules',[m('actions','配送與出貨需要哪些操作？',['顧客選配送方式','限制配送地區','店家輸入單號','顧客查詢出貨進度','退貨由店家人工處理','通知顧客出貨'])]);
+pick('invoice','rules',[r('issue','何時開立發票？',['付款確認後','出貨後','店家人工開立']),r('return','退貨後如何處理發票？',['店家人工處理作廢／折讓','網站配合發票服務處理',NA])]);
+pick('booking','resources',[m('items','顧客可以預約哪些資源？',['服務項目','指定人員','指定場地','指定分店','活動名額','設備'])]);
+pick('booking','rules',[m('actions','預約時希望有哪些限制？',['固定時段','依服務長度排程','每時段名額限制','避免同時重複預約','可人工審核','可指定不可預約日期'])]);
+pick('booking','cancellation',[m('actions','取消、改期如何處理？',['顧客可自行取消／改期','須由店家確認','限指定時間前操作','名額自動釋出','候補遞補','訂金由店家人工退款'])]);
+pick('admin','matrix',[r('mode','不同管理者如何分配權限？',['只有最高管理員','全部管理者權限相同','依角色限制查詢、編輯、刪除與匯出','依分店／部門隔離資料'])]);
+pick('admin','records',[m('items','後台希望可以管理哪些資料？',['商品／庫存','訂單／付款／出貨','會員資料','聯絡表單','文章／頁面','預約資料','網站設定','其他業務資料'])]);
+pick('admin','stores',[m('actions','多人或分店如何使用後台？',['每個人有獨立帳號','不同分店只能看到自己的資料','主管可以看全部資料','可跨分店協作'])]);
+pick('admin','audit',[m('actions','希望如何記錄與限制管理操作？',['記錄誰在何時修改資料','正式資料不可直接刪除','只允許刪除測試資料','刪除前二次確認','可還原已刪除資料'])],'開發方建議');
+pick('notify','rules',[m('recipients','誰應收到通知？',['顧客','店家管理員','客服人員','財務人員','出貨人員']),m('actions','通知要如何發送？',['事件發生立即通知','由店家確認後自動通知','依指定時間發送','失敗時可人工重寄'])]);
+pick('notify','fallback',[m('actions','通知發送失敗時如何處理？',['後台記錄失敗原因','提醒管理員','允許人工重寄','改用其他通知管道','店家自行聯絡'])],'開發方建議');
+pick('report','report',[m('items','報表希望如何查看？',['依日期篩選','依商品／服務篩選','依訂單狀態篩選','統計總數及金額','以圖表呈現','可下載明細','依角色限制報表權限'])]);
+pick('report','imports',[m('actions','資料匯入／匯出方式',['CSV','Excel','提供範本','匯入前預覽及驗證','錯誤時提供錯誤清單','重複資料可人工確認'])]);
+pick('integration','timing',[r('frequency','不同系統的資料何時更新？',['操作後立即同步','固定時間批次同步','管理者手動同步']),m('failure','同步失敗時如何處理？',['保留錯誤紀錄','提醒管理者','可重新同步','人工解決資料衝突'])],'開發方建議');
+pick('main','capacity',[r('visits','預估網站每月訪客人數',['1,000 人以下','1,000–10,000 人','10,000–100,000 人','100,000 人以上']),r('growth','是否預期活動期間流量大量增加？',['平時流量穩定','可能有活動／促銷尖峰','經常有大量同時使用者'])]);
+pick('main','privacy',[m('items','網站資料與條款由誰負責？',['客戶提供隱私權政策與使用條款','開發方協助放置政策頁面','客戶確認素材使用授權','需要會員同意資料使用','需要資料刪除申請流程'])]);
+pick('main','thirdparty',[r('payer','網域、主機及外部服務費用如何支付？',['客戶直接支付服務商','開發方代管，費用另列','依不同服務分別協議'])]);
+pick('main','ownership',[r('owner','網域、主機及第三方帳號歸誰持有？',['由客戶申請並持有','由開發方暫代申請後移交','由開發方代管，權限及移交另訂','依服務分別協議（待確認）'])]);
+pick('main','deadline',[m('reason','為什麼需要指定上線日期？',['品牌開幕','促銷或活動','既有網站到期','配合營運計畫','無硬性日期'])]);
+pick('main','designRounds',[r('contact','希望如何確認設計與需求？',['LINE 訊息','Email 書面確認','線上會議後書面確認']),r('reply','希望雙方一般多久內回覆？',['1 個工作天','3 個工作天','5 個工作天','依雙方約定'])]);
+pick('main','phases',[r('priority','若預算或時程不足，希望如何安排？',['先完成核心功能，其他延後','本期已選功能都要完成','優先依上線日期調整範圍'])]);
+pick('main','assets',[r('owner','網站文案與圖片由誰提供？',['客戶提供完整素材','客戶提供部分素材、開發方協助','開發方另行協助文案或素材製作'])]);
+pick('main','service',[m('scope','上線後希望如何區分維護與追加工作？',['原有功能異常依保固處理','功能新增或規則修改另行評估','內容／資料代為修改另行評估','第三方服務異常協助排查','網域／主機續約及費用另列'])]);
+pick('main','acceptance',[r('who','由誰確認網站完成？',['指定主要負責人','多位負責人共同確認','依功能由不同人員確認'])]);
+pick('main','handoffOwner',[r('receiver','網站交付給誰？',['主要聯絡人','指定技術人員','公司指定管理者'])]);
+pick('main','acceptanceDeadline',[r('days','希望驗收回覆期間？',['3 個工作天','5 個工作天','10 個工作天','依雙方約定'])]);
+const scenarios={forms:['顧客可成功送出表單','店家可收到或查閱資料','錯誤時顧客能知道如何重試'],content:['店家可自行編輯指定內容','內容可依指定流程公開','顧客看到最新內容'],members:['顧客可註冊及登入','可依指定方式驗證帳號','資料與權限符合設定'],commerce:['顧客可完成下單','店家可查看及處理訂單','付款與出貨狀態符合約定','庫存與價格計算正確'],payment:['付款結果正確更新','異常可查詢及處理','退款依約定流程操作'],shipping:['顧客可選配送方式','店家可處理出貨','運費依規則計算'],invoice:['可依指定時機開立或記錄發票','作廢／折讓依約定流程處理'],booking:['顧客可選時段並預約','名額與衝突限制正確','取消改期依規則處理'],admin:['管理者可執行約定操作','角色不可存取未授權資料','重要修改可追查'],notify:['指定事件會通知指定對象','通知失敗可依約定方式處理'],report:['報表數值與來源資料一致','可依條件篩選及匯出'],integration:['兩個系統依約定方式同步','失敗時可追查及處理']};
+for(const mod of modules){if(scenarios[mod.id])pick(mod.id,'acceptanceScenario',[m('tests','希望驗收時做到哪些事？',scenarios[mod.id])],'共同確認');}
+design.push({...q('screenReview','功能畫面要如何呈現？','radio',['希望開發方規劃（待確認）','以獨立頁面呈現為主','盡量使用共用版型／區塊／彈窗','已與開發方確認各功能畫面範圍','尚未決定'],'選擇方向不等於已確定版型數量。會員、結帳、後台與特殊狀態仍需逐項確認。'),owner:'共同確認'});
+
+/* Text that needs specialist discussion or is genuinely supplementary. */
+for(const [list,ids] of [[design,['pageMap','refs']],[planning,['budgetNote','excluded']],[technical,['stack']]])for(const item of list)if(ids.includes(item.id)){item.optional=true;item.note=true;}
+for(const item of technical)if(['existingAccess','migrationScope','targets'].includes(item.id))item.owner='開發方建議';
+for(const mod of modules)for(const item of mod.questions)if(!item.structured&&!item.note&&['media','attachmentRules','volume','data','owner','provider','resources','workflow','exceptions','priority','acceptanceScenario'].includes(item.id)&&item.type==='textarea')item.owner='共同確認';
 window.NICOCO_FORM={types,statuses,base,design,modules,technical,planning};
 })();

@@ -49,3 +49,25 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media print{.req-help,.req-tooltip,.field-guidance{display:none!important}}
 .quick-resolution .field-heading{margin-bottom:5px}
 .quick-resolution .field-heading label{margin:0}
+
+/* V8: compact optional notes and derived screen/quotation review. */
+.optional-note{border:1px solid #ded9d0;border-radius:8px;padding:10px 12px;background:#f8f6f1;display:block}
+.optional-note summary{cursor:pointer;font-size:13px;font-weight:650;color:#565c5d;line-height:1.6}
+.optional-note[open] textarea{margin-top:9px}
+.optional-note .small-note{font-weight:400}
+.screen-suggestions,.pending-overview{margin:20px 0;padding:16px 18px;border:1px solid #b9c7ce;border-radius:12px;background:#edf1f2;color:#3f5058}
+.screen-suggestions summary,.pending-overview summary{cursor:pointer;font-weight:700;font-size:15px}
+.screen-suggestions p,.pending-overview p{font-size:13px;line-height:1.7;margin:8px 0}
+.screen-suggestions ul,.pending-overview ul{margin:12px 0;padding-left:20px;font-size:13px;line-height:1.75}
+.screen-suggestions li{margin-bottom:8px}
+.screen-suggestions li small{display:block;color:#67757c;font-weight:400}
+.pending-overview h4{margin:15px 0 5px;font-size:14px}
+.pending-link{border:0;background:transparent;color:#405f72;text-decoration:underline;cursor:pointer;padding:3px 5px;font-size:12px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media print{.screen-suggestions,.pending-overview{display:none!important}}
+.module-panel>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;font-size:16px;font-weight:700;list-style:none}
+.module-panel>summary::before{content:'+';color:#657d88;font-size:20px;margin-right:4px}
+.module-panel[open]>summary::before{content:'−'}
+.module-panel>summary::-webkit-details-marker{display:none}
+.module-panel>summary small{font-size:12px;font-weight:400;color:#67757c;margin-left:auto}
+.module-panel[open]>.module-fields{margin-top:18px;border-top:1px solid #e1ddd5;padding-top:18px}

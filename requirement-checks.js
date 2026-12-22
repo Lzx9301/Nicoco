@@ -15,11 +15,42 @@ const payNotifyResolved=s=>directPayNotification.includes(val(s,'notify','paymen
 const shipNotifyResolved=s=>directShipNotification.includes(val(s,'notify','shippingSource'))||(val(s,'notify','shippingSource')==='網站後台人工更新出貨後自動通知'&&need(s,'admin'));
 const moduleIds=['forms','content','members','commerce','payment','shipping','invoice','booking','admin','notify','report','integration','custom'];
 const moduleCode=id=>'F-'+String(moduleIds.indexOf(id)+1).padStart(3,'0');
+/* Suggested screen/operation groups, not a count of billable page templates. */
+function screens(s){
+ const a=s.answers, rows=[], seen=new Set();
+ const add=(id,label,source,kind)=>{if(!seen.has(id)){seen.add(id);rows.push({id,label,source,kind});}};
+ for(const page of Array.isArray(a.pages)?a.pages:[]){if(!/待討論/.test(page))add('page:'+page,page,'客戶已勾選','預計頁面／區塊');}
+ const by=(mod,id,label,kind='功能畫面／區塊')=>{if(need(s,mod))add(id,label,mod,kind);};
+ by('forms','forms-flow','聯絡／詢問表單、送出成功與失敗','表單操作狀態');
+ by('members','auth','註冊／登入、驗證及帳號異常','會員操作流程');
+ by('members','account','會員資料／帳號管理','會員操作流程');
+ if(need(s,'commerce')){
+  if(!has(a.pages,'商品詳情'))add('product','商品列表／詳情','commerce','商品展示');
+  if(has(val(s,'commerce','features'),'購物車')||has(a.pages,'購物車／結帳'))add('cart','購物車／結帳、收件與訂單確認','commerce','購物流程');
+  else add('checkout','下單／收款流程（或外部連結）','commerce','購物流程');
+  if(has(val(s,'commerce','features'),'訂單查詢'))add('order-lookup','訂單查詢／詳情','commerce','訂單操作流程');
+  if(has(val(s,'commerce','features'),'退換貨'))add('returns','退換貨申請／人工聯絡流程','commerce','訂單操作流程');
+ }
+ by('payment','pay','付款成功、失敗、待付款狀態','交易操作狀態');
+ by('shipping','shipping','配送方式、出貨追蹤與異常','配送操作流程');
+ by('booking','booking','預約選時段、資料填寫與確認','預約操作流程');
+ by('admin','admin','後台登入、資料清單、操作與權限','後台操作畫面');
+ by('content','content','內容編輯、公開與管理流程','內容管理畫面');
+ by('invoice','invoice','發票相關資料與開立流程','發票操作流程');
+ by('notify','notify','通知觸發、必要紀錄與失敗處理','通知流程（未必需要頁面）');
+ by('report','report','報表、篩選與資料交換','報表操作畫面');
+ by('integration','integration','資料交換與同步異常處理','整合流程（未必需要頁面）');
+ by('custom','custom','特殊客製化流程（待訪談）','客製化操作流程');
+ return rows;
+}
 function checks(s){
  const a=s.answers, out=[];
  const add=(id,label,why,suggest,step=2,priority='報價前')=>out.push({id,label,why,suggest,step,priority});
  if(s.type==='landing'&&(need(s,'commerce')||need(s,'members')||need(s,'booking')||need(s,'admin')))add('landing-system','一頁式網站含系統功能','選擇一頁式，但另有需獨立流程或後台的模組。','確認是否為一頁式入口＋其他操作頁面，或調整網站類型；不要只按一頁版型估價。',0);
  if(Number(a.uniquePages)===1&&has(a.pages,'商品詳情')&&has(a.pages,'購物車／結帳'))add('page-count','版型與購物頁面','只填 1 種獨立版型，但選擇商品詳情與購物車／結帳。','確認共用版型、獨立頁面、彈窗及成功／失敗狀態是否另計。',1);
+ if(filled(a.uniquePages)&&Number(a.uniquePages)<=2&&(need(s,'commerce')||need(s,'members')||need(s,'admin')||need(s,'booking'))&&a.screenReview!=='已與開發方確認各功能畫面範圍')add('screen-review','低版型數量與功能畫面','目前填寫 '+a.uniquePages+' 種獨立版型，但有會員、訂單、預約或後台等操作流程。','請檢視系統推導的建議畫面清單，與開發方確認獨立頁面、共用版型、彈窗與操作狀態；不直接將畫面數當成報價頁數。',1);
+ if(need(s,'members')&&!has(a.pages,'會員中心')&&a.screenReview!=='已與開發方確認各功能畫面範圍')add('member-screen','會員操作畫面尚未列出','本期需要會員功能，但預計頁面未勾選會員中心。','確認註冊、登入與會員資料是獨立頁面、嵌入區塊、彈窗或外部服務。',1);
+ if(need(s,'commerce')&&val(s,'commerce','stock_deduct')==='不需要庫存管理'&&has(val(s,'commerce','stock_fields'),'庫存數量'))add('stock-choice','庫存管理方式','選擇商品需有庫存數量，但不需要庫存管理。','確認是只顯示庫存數量（人工更新），還是需要扣除與回補庫存；可保留供訪談確認。',3);
  if(has(a.goals,'線上銷售')&&!need(s,'commerce'))add('sales','線上銷售方式','網站目的包含線上銷售，但商品與訂單模組不在本期。','確認為外部購物連結、人工接單，或本期增加商品訂單模組。');
  if(has(a.pages,'會員中心')&&!need(s,'members'))add('member-page','會員中心未有會員模組','頁面包含會員中心，但會員系統不在本期。','確認是否只是外部連結，或本期增加會員／移除該頁。');
  if(has(a.pages,'購物車／結帳')&&!need(s,'commerce'))add('cart-page','購物車／結帳未有訂單模組','頁面包含購物流程，但商品、購物車與訂單不在本期。','確認是否使用外部購物平台、人工接單或本期開發。');
@@ -54,6 +85,10 @@ function checks(s){
 }
 function visible(q,data,prefix,s){
  const v=k=>data[k], selected=(k,x)=>has(v(k),x);
+ if(q.parent&&!visible({id:q.parent},data,prefix,s))return false;
+ if(q.when){const [key,values,keepUnanswered]=q.when;const value=v(key);if(!filled(value)&&keepUnanswered)return false;if(filled(value)&&!values.some(x=>has(value,x)))return false;}
+ if(prefix==='main'&&q.id==='screenReview'&&!['commerce','members','booking','admin','content'].some(id=>need(s,id)))return false;
+
  if(prefix==='main'){
   if(q.id==='current'&&s.answers.build==='全新建置'&&!filled(v(q.id)))return false;
   if(q.id==='migrationScope'&&s.answers.migration==='不需要')return false;
@@ -78,18 +113,22 @@ function pending(D,s){
  const rows=[];
  const add=(qs,data,prefix,group,step)=>qs.filter(q=>visible(q,data,prefix,s)).forEach(q=>{
    const value=data[q.id];
-   const unsure=filled(value)&&(Array.isArray(value)?value.some(x=>/待討論|待確認|還不確定|尚未申請|尚未決定/.test(x)):/待討論|待確認|還不確定|尚未申請|尚未決定/.test(String(value)));
-   if((!filled(value)&&!optional.has(q.id)&&!(prefix==='main'&&['email','phone'].includes(q.id)&&(filled(s.answers.email)||filled(s.answers.phone)||filled(s.answers.line))))||unsure)rows.push({id:prefix+':'+q.id,group,label:q.label,priority:priority(q,prefix),step,reason:unsure?'內容尚未決定':'尚未填寫'});
+   const isUnsure=x=>/待討論|待確認|還不確定|尚未申請|尚未決定|其他（補充）/.test(String(x));
+   const unsure=filled(value)&&(Array.isArray(value)?value.some(isUnsure):isUnsure(value));
+   const delegated=(Array.isArray(value)?value:[value]).some(x=>/希望開發方/.test(String(x)));
+   if(q.optional)return;
+
+   if((!filled(value)&&!optional.has(q.id)&&!(prefix==='main'&&['email','phone'].includes(q.id)&&(filled(s.answers.email)||filled(s.answers.phone)||filled(s.answers.line))))||unsure)rows.push({id:prefix+':'+q.id,group,label:q.label,priority:priority({id:q.parent||q.id},prefix),owner:delegated?'開發方建議':q.owner||(['targets','stack','acceptanceScenario','failureFlow','audit','capacity'].includes(q.id)?'開發方建議':'客戶確認'),step,reason:delegated?'希望開發方提出方案（尚未確認）':unsure?'內容尚未決定':'尚未填寫'});
  });
  add(D.base,s.answers,'main','基本資料',0);add(D.design,s.answers,'main','頁面與設計',1);
  for(const m of D.modules){
   const status=s.scope[m.id];
-  if(!status||status==='unsure')rows.push({id:'scope:'+m.id,group:'功能範圍',label:m.name,priority:'報價前',step:2,reason:status==='unsure'?'待討論':'尚未選擇'});
+  if(!status||status==='unsure')rows.push({id:'scope:'+m.id,group:'功能範圍',label:m.name,priority:'報價前',owner:'共同確認',step:2,reason:status==='unsure'?'待討論':'尚未選擇'});
   if(status==='need')add(m.questions,s.details[m.id]||{},m.id,m.name,3);
  }
  add(D.technical,s.answers,'main','技術與上線',4);add(D.planning,s.answers,'main','預算與合作',5);
  return rows;
 }
-const api={checks,visible,pending,moduleCode,filled};
+const api={checks,visible,pending,moduleCode,filled,screens};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BLACKSHOP_CHECKS=api;
 })(typeof window!=='undefined'?window:globalThis);
