@@ -29,3 +29,23 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .quick-resolution label{display:block;margin-bottom:5px;font-size:13px;font-weight:600;color:#514a3c}
 .quick-resolution select{width:100%;background:#faf8f3;border:1px solid #cabfa9;border-radius:8px;padding:10px 12px;color:#32312f}
 .quick-resolution small{display:block;margin-top:5px;color:#67625a;font-size:12px}
+
+/* V7: guided editing and touch/keyboard-friendly help, scoped to the wizard. */
+.field-heading{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.field-heading>label{font-size:14px;font-weight:750;line-height:1.5}
+.choice-help-item{display:inline-flex;align-items:center;gap:3px;max-width:100%}
+.choice-help-item .choice-chip{min-width:0;overflow-wrap:anywhere}
+.req-help{appearance:none;display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;margin:0 2px;padding:0;border:1px solid #a9b4bc;border-radius:50%;background:#f3f5f5;color:#5d707f;font:600 12px/1 system-ui,sans-serif;cursor:help;vertical-align:middle}
+.req-help:hover,.req-help[aria-expanded="true"]{background:#dce5eb;border-color:#8497a5;color:#344d5e}
+.req-help:focus-visible{outline:2px solid #8497a5;outline-offset:2px}
+.req-tooltip{position:fixed;z-index:9999;box-sizing:border-box;width:max-content;max-width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;white-space:pre-line;overflow-wrap:anywhere;color:#f9f8f4;background:#3f4c54;border:1px solid #596773;box-shadow:0 5px 18px #252e382b;border-radius:9px;padding:11px 13px;font-size:13px;line-height:1.65;pointer-events:auto}
+.req-tooltip[hidden]{display:none}
+.check-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.guided-field{outline:2px solid #879daa;outline-offset:3px;background:#edf2f4!important;border-radius:9px;scroll-margin:90px}
+.field.guided-field{padding:12px}
+.field-guidance{grid-column:1/-1;border-left:3px solid #8297a6;padding:12px 14px;background:#f6f8f9;border-radius:5px;color:#45535d;font-size:13px;line-height:1.6;min-width:0}
+.field-guidance strong{font-size:14px}.field-guidance p{margin:5px 0}.field-guidance .button{margin-top:7px}.guide-status{font-weight:600}
+@media(pointer:coarse){.req-help{width:32px;height:32px;cursor:pointer}}
+@media print{.req-help,.req-tooltip,.field-guidance{display:none!important}}
+.quick-resolution .field-heading{margin-bottom:5px}
+.quick-resolution .field-heading label{margin:0}

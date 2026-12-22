@@ -6,7 +6,7 @@ const els=new Map(),el=id=>{if(!els.has(id))els.set(id,new El());return els.get(
 let raw=JSON.stringify(draft);
 const ctx={window:{scrollTo(){},print(){}},document:{getElementById:el,createElement:()=>new El,body:new El},localStorage:{getItem:()=>raw,setItem:(k,v)=>raw=v,removeItem:()=>raw=null},location:{search:''},URLSearchParams,URL:{createObjectURL(b){downloads.push(b);return 'blob:test'},revokeObjectURL(){}},Blob,TextEncoder,Date,Math,console,setTimeout:()=>0,navigator:{}};
 vm.createContext(ctx);
-for(const f of ['requirement-form-data.js','requirement-checks.js','requirement-docx.js','requirement-form.js'])vm.runInContext(fs.readFileSync(path.join(base,f),'utf8'),ctx,{filename:f});
+for(const f of ['requirement-form-data.js','requirement-checks.js','requirement-docx.js','requirement-help.js','requirement-form.js'])vm.runInContext(fs.readFileSync(path.join(base,f),'utf8'),ctx,{filename:f});
 const C=ctx.window.BLACKSHOP_CHECKS;
 const get=()=>JSON.parse(raw),ids=()=>C.checks(get()).map(x=>x.id);
 for(const id of ['order-payment','physical-shipping','payment-notify','ship-notify'])assert.ok(ids().includes(id),id);

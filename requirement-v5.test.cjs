@@ -7,7 +7,7 @@ const el=id=>{if(!els.has(id))els.set(id,new El);return els.get(id)};
 let raw=JSON.stringify(draft);
 const ctx={window:{scrollTo(){},print(){}},document:{getElementById:el,createElement:()=>new El,body:new El},localStorage:{getItem:()=>raw,setItem:(k,v)=>raw=v,removeItem:()=>raw=null},location:{search:''},URLSearchParams,URL:{createObjectURL(b){downloads.push(b);return 'blob:test'},revokeObjectURL(){}},Blob,TextEncoder,Date,Math,console,setTimeout:()=>0,navigator:{}};
 vm.createContext(ctx);
-for(const f of ['requirement-form-data.js','requirement-checks.js','requirement-docx.js','requirement-form.js'])vm.runInContext(fs.readFileSync(path.join(base,f),'utf8'),ctx,{filename:f});
+for(const f of ['requirement-form-data.js','requirement-checks.js','requirement-docx.js','requirement-help.js','requirement-form.js'])vm.runInContext(fs.readFileSync(path.join(base,f),'utf8'),ctx,{filename:f});
 let restored=JSON.parse(raw);assert.equal(restored.revision,1);assert.equal(restored.id,'TEST-DEMO');assert.ok(el('stepContent').innerHTML.includes('會員價的識別方式'));assert.ok(el('stepContent').innerHTML.includes('待訪談事項｜報價前'));
 const C=ctx.window.BLACKSHOP_CHECKS,D=ctx.window.NICOCO_FORM;
 const ids=C.checks(restored).map(x=>x.id);
