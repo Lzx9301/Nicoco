@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const base=path.resolve(__dirname,'..');
+const draft={version:2,id:'TEST-V6',createdAt:'2026-12-22T00:00:00Z',type:'ecom',step:6,maxStep:6,answers:{project:'測試',email:'demo@example.test'},scope:{commerce:'need',admin:'need',notify:'need',payment:'no',shipping:'no'},details:{commerce:{products:['實體商品'],features:['購物車']},notify:{events:['付款成功／失敗','出貨']}},revision:2,revisionHistory:[]};
+class El{constructor(){this.style={};this.dataset={};this.innerHTML='';this.textContent='';this.events={};}addEventListener(n,fn){this.events[n]=fn}querySelectorAll(){return []}append(){}remove(){}click(){}}
+const els=new Map(),el=id=>{if(!els.has(id))els.set(id,new El());return els.get(id)},downloads=[];
+let raw=JSON.stringify(draft);
+const ctx={window:{scrollTo(){},print(){}},document:{getElementById:el,createElement:()=>new El,body:new El},localStorage:{getItem:()=>raw,setItem:(k,v)=>raw=v,removeItem:()=>raw=null},location:{search:''},URLSearchParams,URL:{createObjectURL(b){downloads.push(b);return 'blob:test'},revokeObjectURL(){}},Blob,TextEncoder,Date,Math,console,setTimeout:()=>0,navigator:{}};
+vm.createContext(ctx);
+for(const f of ['requirement-form-data.js','requirement-checks.js','requirement-docx.js','requirement-form.js'])vm.runInContext(fs.readFileSync(path.join(base,f),'utf8'),ctx,{filename:f});
+const C=ctx.window.BLACKSHOP_CHECKS;
+const get=()=>JSON.parse(raw),ids=()=>C.checks(get()).map(x=>x.id);
+for(const id of ['order-payment','physical-shipping','payment-notify','ship-notify'])assert.ok(ids().includes(id),id);
+const resolve=(id,value)=>{const target={type:'select-one',value,dataset:{quickCheck:id},matches:s=>s==='[data-quick-check]'};el('stepContent').events.change({target});};
+resolve('order-payment','人工轉帳／核帳');
+resolve('physical-shipping','自行出貨');
+resolve('payment-notify','網站後台人工確認後自動通知');
+resolve('ship-notify','網站後台人工更新出貨後自動通知');
+for(const id of ['order-payment','physical-shipping','payment-notify','ship-notify'])assert.ok(!ids().includes(id),id);
+assert.equal(get().scope.payment,'no');assert.equal(get().scope.shipping,'no');
+assert.equal(get().details.commerce.checkoutMode,'人工轉帳／核帳');
+assert.deepEqual(get().details.commerce.shippingChoice,['自行出貨']);
+const test=get();test.scope.admin='no';assert.ok(C.checks(test).some(x=>x.id==='payment-notify'));assert.ok(C.checks(test).some(x=>x.id==='ship-notify'));
+test.details.notify.paymentSource='網站外人工發送';test.details.notify.shippingSource='網站外人工發送';assert.ok(!C.checks(test).some(x=>x.id==='payment-notify'||x.id==='ship-notify'));
+test.details.commerce.checkoutMode='購物車後線上付款';test.details.commerce.shippingChoice=['自行出貨','物流串接'];assert.ok(C.checks(test).some(x=>x.id==='order-payment'));assert.ok(C.checks(test).some(x=>x.id==='physical-shipping'));
+el('exportJson').onclick();(async()=>{const j=JSON.parse(await downloads.at(-1).text());assert.equal(j.scope.find(x=>x.id==='commerce').answers.checkoutMode,'人工轉帳／核帳');assert.ok(j.sections.some(s=>s.rows.some(r=>r[1]==='網站後台人工更新出貨後自動通知')));console.log('PASS V6: quick resolutions persist, warnings clear, no automatic scope changes, export retains decisions, dependency checks remain.');})().catch(e=>{console.error(e);process.exitCode=1});

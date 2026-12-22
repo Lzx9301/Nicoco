@@ -25,3 +25,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .preview h3{border-color:#bac6cc!important}
 .preview .pending{color:#885a2b}
 @media print{.requirement-checks,.requirement-ok{display:none!important}.report-cover{break-after:avoid}.preview h3{break-after:avoid}.preview tr{break-inside:avoid}}
+.quick-resolution{margin:12px 0;max-width:520px}
+.quick-resolution label{display:block;margin-bottom:5px;font-size:13px;font-weight:600;color:#514a3c}
+.quick-resolution select{width:100%;background:#faf8f3;border:1px solid #cabfa9;border-radius:8px;padding:10px 12px;color:#32312f}
+.quick-resolution small{display:block;margin-top:5px;color:#67625a;font-size:12px}
