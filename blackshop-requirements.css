@@ -96,3 +96,24 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .plan-bottom p{margin:0 0 10px;color:#596267}
 .plan-actions{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:580px){.screen-suggestions.site-plan{padding:13px}.plan-items{grid-template-columns:1fr;padding:0 12px}.plan-item{padding:11px 0}.plan-item:last-child{border-bottom:0}.plan-group-head{padding:12px}.site-plan>summary{font-size:16px}}
+
+/* V10: live range immediately adjacent to the choices. */
+.layout-estimate{margin:14px 0 18px;border:1px solid #c1cbd0;border-radius:12px;padding:16px 18px;background:#eef1f2;color:#3f4b52;min-width:0}
+.layout-estimate-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.layout-estimate-top>div{min-width:150px}
+.layout-estimate-label{font-size:13px;font-weight:650;color:#52636c}
+.layout-estimate-number{font-size:32px;font-weight:700;line-height:1.25;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;color:#304b5b;margin:4px 0}
+.layout-estimate-number small{font-size:15px;font-weight:500;letter-spacing:0;color:#536873}
+.layout-estimate-top p{flex:1;min-width:140px;line-height:1.65;margin:0;font-size:13px}
+.layout-admin{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #cfd8da;padding-top:11px;margin-top:12px;font-size:13px}
+.layout-admin strong{font-size:16px;color:#344b59;white-space:nowrap}
+.layout-breakdown{border-top:1px solid #cfd8da;margin-top:12px;padding-top:10px}
+.layout-breakdown summary{font-size:12.5px;font-weight:650;cursor:pointer;color:#4b6879}
+.layout-range-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:10px 0;border-bottom:1px solid #dce2e3}
+.layout-range-row strong{font-size:13px;overflow-wrap:anywhere}
+.layout-range-row small{display:block;font-size:12px;font-weight:400;line-height:1.6;color:#626e73;margin-top:3px}
+.layout-range-row span{font-size:13px;font-weight:700;white-space:nowrap}
+.layout-note,.layout-unresolved{font-size:12px;line-height:1.65;color:#606e75;margin:10px 0 0}
+.layout-unresolved{color:#805b38}
+@media(max-width:580px){.layout-estimate{padding:13px}.layout-estimate-number{font-size:28px}.layout-estimate-top{gap:6px;align-items:start;flex-direction:column}.layout-estimate-top p{min-width:0}}
+@media print{.layout-estimate{display:none!important}}

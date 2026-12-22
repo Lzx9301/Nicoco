@@ -50,12 +50,63 @@ function screens(s){
  by('custom','custom','其他特殊功能','background','由你與開發方共同確認實際操作流程及是否需要畫面。');
  return rows;
 }
+/* Discussion-only layout ranges. The lower end merges compatible views,
+   the upper end allows separate reusable designs. Never changes answers. */
+function layoutEstimate(s){
+ const a=s.answers||{},p=new Set(Array.isArray(a.pages)?a.pages:[]),groups=[];
+ const row=(id,label,min,max,description)=>groups.push({id,label,min,max,description});
+ const informational=['首頁','關於我們','產品／服務','作品／案例','常見問題','聯絡我們'].filter(x=>p.has(x));
+ const form=need(s,'forms'),forms=val(s,'forms','channels'),hasForm=form&&(!filled(forms)||has(forms,'聯絡表單')||has(forms,'附件上傳')||has(forms,'待討論'));
+ if(form&&!p.has('聯絡我們'))informational.push(hasForm?'聯絡表單':'聯絡方式');
+ if(informational.length)row('info',informational.join('、'),1,informational.length,'可放在同一頁不同區塊，也可分成獨立頁面。');
+ const articles=['最新消息','文章'].filter(x=>p.has(x));
+ const content=val(s,'content','functions');
+ if(need(s,'content')&&has(content,'文章／最新消息')&&!articles.length)articles.push('文章／最新消息');
+ if(articles.length)row('articles',articles.join('、'),1,articles.length*2,'可共用列表及內容版型；分開設計時，可能有各自的列表與詳情。');
+ const commerce=need(s,'commerce'),external=val(s,'commerce','checkoutMode')==='外部商城／付款連結';
+ if(p.has('商品詳情')||commerce)row('product','商品介紹／詳情',1,p.has('產品／服務')?1:2,'同樣版面的多個商品只算一種設計；商品列表可放首頁或另做一頁。');
+ if(commerce||p.has('購物車／結帳')){
+  const cart=p.has('購物車／結帳')||has(val(s,'commerce','features'),'購物車');
+  if(external&&!cart)row('checkout','外部商城／付款連結',0,1,'可使用現有畫面的外部連結；是否另做轉接畫面待確認。');
+  else if(external)row('checkout','購物車／外部結帳',1,2,'購物車及轉接畫面可合併；外部商城畫面不計入本網站。');
+  else row('checkout',cart?'購物車與結帳':'下單與確認',1,cart?3:2,'可合併下單與確認流程；分開時包括購物車、結帳及訂單結果等畫面。');
+ }
+ if(need(s,'members')||p.has('會員中心')){
+  const ver=val(s,'members','verification');
+  row('members','登入／註冊與會員中心',1,has(ver,'忘記密碼')?4:3,'登入與註冊可共用或用彈窗，會員資料可在同一頁管理；分開設計則增加版型。');
+ }
+ if(need(s,'booking')||p.has('預約／報名'))row('booking','預約或報名',1,3,'時段、填表及結果可共用一頁，或拆成多個畫面。');
+ if(commerce&&has(val(s,'commerce','features'),'訂單查詢'))row('orders','訂單查詢與詳情',0,2,'可放在會員中心或結帳結果；若分開可獨立做訂單列表與詳情。');
+ if(commerce&&has(val(s,'commerce','features'),'退換貨'))row('returns','退換貨申請',0,1,'可以放在訂單畫面或提供人工聯絡方式，不一定另設一頁。');
+ if(need(s,'payment'))row('pay','付款結果',0,1,'可與結帳共用結果畫面；若需另設付款狀態頁則增加版型。');
+ if(need(s,'shipping'))row('delivery','配送／查詢出貨',0,1,'可整合到結帳及訂單頁，或另設查詢畫面。');
+ if(p.has('政策及條款'))row('policy','政策及條款',0,2,'可以彈窗或共用文字版型呈現；亦可分開設計隱私及服務條款。');
+ if(p.has('404／特殊狀態頁'))row('status','找不到頁面／錯誤提示',0,1,'可用網站共用提示或獨立錯誤頁。');
+ const sum=groups.reduce((t,g)=>({min:t.min+g.min,max:t.max+g.max}),{min:0,max:0});
+ // A sole selected visible content still needs at least one host view.
+ const front={min:sum.max&&sum.min===0&&p.size&&[...p].some(x=>!x.includes('待討論'))?1:sum.min,max:sum.max};
+ const adminGroups=[];
+ if(need(s,'admin')){
+  adminGroups.push('登入／管理首頁');
+  if(commerce)adminGroups.push('商品','訂單');
+  if(need(s,'members'))adminGroups.push('會員');
+  if(hasForm)adminGroups.push('詢問資料');
+  if(need(s,'booking'))adminGroups.push('預約');
+  if(need(s,'content'))adminGroups.push('內容');
+  if(need(s,'invoice'))adminGroups.push('發票');
+  if(need(s,'report'))adminGroups.push('報表');
+ }
+ // Management operations may use shared list/edit templates; this is not task effort.
+ const admin=adminGroups.length?{min:1,max:adminGroups.length+1,labels:adminGroups}:{min:0,max:0,labels:[]};
+ const unresolved=p.has('其他／待討論')||need(s,'custom')||Object.values(s.scope||{}).includes('unsure');
+ return {version:1,front,admin,groups,unresolved,manual:p.has('其他／待討論')||need(s,'custom')};
+}
 function checks(s){
- const a=s.answers, out=[];
+ const a=s.answers, out=[], estimate=layoutEstimate(s);
  const add=(id,label,why,suggest,step=2,priority='報價前')=>out.push({id,label,why,suggest,step,priority});
  if(s.type==='landing'&&(need(s,'commerce')||need(s,'members')||need(s,'booking')||need(s,'admin')))add('landing-system','一頁式網站含系統功能','選擇一頁式，但另有需獨立流程或後台的模組。','確認是否為一頁式入口＋其他操作頁面，或調整網站類型；不要只按一頁版型估價。',0);
- if(Number(a.uniquePages)===1&&has(a.pages,'商品詳情')&&has(a.pages,'購物車／結帳'))add('page-count','版型與購物頁面','只填 1 種獨立版型，但選擇商品詳情與購物車／結帳。','確認共用版型、獨立頁面、彈窗及成功／失敗狀態是否另計。',1);
- if(filled(a.uniquePages)&&Number(a.uniquePages)<=2&&(need(s,'commerce')||need(s,'members')||need(s,'admin')||need(s,'booking'))&&a.screenReview!=='已與開發方確認各功能畫面範圍')add('screen-review','網站畫面可能需要再確認','目前填寫 '+a.uniquePages+' 種獨立版型，但有會員、訂單、預約或後台等操作流程。','看看下方網站架構，和開發方討論哪些內容放同一頁、哪些需要另外設計。這不是報價頁數。',1);
+ if(Number(a.uniquePages)===1&&estimate.front.min>1&&has(a.pages,'商品詳情')&&has(a.pages,'購物車／結帳'))add('page-count','版型與購物頁面','只填 1 種獨立版型，但選擇商品詳情與購物車／結帳。','確認共用版型、獨立頁面、彈窗及成功／失敗狀態是否另計。',1);
+ if(filled(a.uniquePages)&&Number(a.uniquePages)<estimate.front.min&&!out.some(x=>x.id==='page-count')&&a.screenReview!=='已與開發方確認各功能畫面範圍')add('screen-review','網站畫面可能需要再確認','目前希望 '+a.uniquePages+' 種前台版型，依已選內容初步建議至少 '+estimate.front.min+' 種。','請確認可合併的畫面，或保留你的期望給開發方討論；不會自動改變選擇。',1);
  if(need(s,'members')&&!has(a.pages,'會員中心')&&a.screenReview!=='已與開發方確認各功能畫面範圍')add('member-screen','會員操作畫面尚未列出','本期需要會員功能，但預計頁面未勾選會員中心。','確認註冊、登入與會員資料是獨立頁面、嵌入區塊、彈窗或外部服務。',1);
  if(need(s,'commerce')&&val(s,'commerce','stock_deduct')==='不需要庫存管理'&&has(val(s,'commerce','stock_fields'),'庫存數量'))add('stock-choice','庫存管理方式','選擇商品需有庫存數量，但不需要庫存管理。','確認是只顯示庫存數量（人工更新），還是需要扣除與回補庫存；可保留供訪談確認。',3);
  if(has(a.goals,'線上銷售')&&!need(s,'commerce'))add('sales','線上銷售方式','網站目的包含線上銷售，但商品與訂單模組不在本期。','確認為外部購物連結、人工接單，或本期增加商品訂單模組。');
@@ -136,6 +187,6 @@ function pending(D,s){
  add(D.technical,s.answers,'main','技術與上線',4);add(D.planning,s.answers,'main','預算與合作',5);
  return rows;
 }
-const api={checks,visible,pending,moduleCode,filled,screens};
+const api={checks,visible,pending,moduleCode,filled,screens,layoutEstimate};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BLACKSHOP_CHECKS=api;
 })(typeof window!=='undefined'?window:globalThis);
