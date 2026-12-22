@@ -1,18 +1,26 @@
-# 白拉克夏 Black shop — 接案網站 V3
+# 白拉克夏 Black shop — V4 首頁正式整合版
 
-從原先 Nicoco V2 第一階段建立新版本，未變更原本工作台、報價、合約或 Firestore 的資料與程式。
+V3 為原始基準，V4 採用已確認的米白／炭墨黑／霧霾藍風格首頁。原始工作台、報價系統、Firestore 規則與需求書的資料結構、草稿和匯出程式皆維持原樣。
 
-- 對外品牌：白拉克夏（Black shop）。
-- index.html：首頁，包括關於我們、服務、實際作品、合作流程、FAQ 及聯繫／開始訂製。
-- portfolio.html：作品列表。現有 1 件已取得客戶展示同意的作品。
-- portfolio-arochemy.html：AROCHEMY 專案詳情，官網連結 https://www.arochemy.com/。
-- requirements.html：原本通用需求表，對外名稱已更新；問卷、草稿與匯出機制保留。
-- requirement-form.js：需求書標題更新。草稿 key、原始需求 ID 與資料格式不變，以便現有功能及日後串接。
-- nicoco-public.css：新版黑炭、米白、植物綠配色及作品集版型。
-- estimate-legacy.html：原始估價系統保留。
+## 開啟網站
+解壓縮後進入 Nicoco-main 資料夾，開啟 index.html。正式部署可將資料夾內部檔案上傳到原有測試環境（正式網站上線前請先備份並測試）。
 
-## 案例圖片
-AROCHEMY 官方連結已從官方 Linktree 的官網入口核對。現在的封面是純文字品牌案例封面，並非官網截圖；日後可使用客戶同意的實際桌機／手機網頁截圖替換。案例內未放入私有後台資料、客戶交易資料、帳號或金流異常細節，也沒有杜撰成效數字。
+## 公開頁面
+- index.html：已確認的全幅首圖、品牌介紹、合作作品、服務、流程、聯繫入口。
+- blackshop-home.css：首頁的獨立樣式，不影響後台。
+- assets/studio-hero.jpg：自製示意影像（非實際工作室照片／客戶作品截圖）。
+- assets/arochemy-logo.png：AROCHEMY 官方網站原始品牌 Logo；保留透明背景與原色，點擊直接開啟正式官網。
+- requirements.html：原本七階段需求書，配色與首頁一致；各網站服務導向對應的類型，已有草稿時保留客戶既有選擇。
+- requirements 的 Email、HTML/JSON 匯出、列印／PDF 及本機草稿功能保留。尚未自動將需求提交到 Firestore，仍由客戶下載檔案後以 Email 寄送。
+- 舊 portfolio.html 與 portfolio-arochemy.html 保留相容性導向，不再展示獨立案例／卡片。
 
-## 使用
-解壓後開啟 index.html；正式部署前先確認品牌資訊與 Email，建議在測試環境確認桌機及手機版。原 V2 README 的需求提交與後台限制仍適用：需求書目前匯出並由客戶以 Email 附件寄出，沒有自動寫入 Firestore。
+## 新作品如何加入
+在 assets 放入經客戶同意展示的 Logo，於 index.html 的 #portfolio-logos 內增加一個同樣的 a/img。填上原始網站的 HTTPS URL 和品牌名稱 alt。建議使用具有透明背景的 PNG 或 SVG，禁止擅自增加 Logo 底色。無需修改 JavaScript：
+- 1–3 個：水平居中、自動換行。
+- 4–8 個：響應式排列。
+- 9 個以上：水平捲動、來回緩慢自動展示，滑鼠移入／鍵盤聚焦時暫停；使用者可手動暫停，偏好減少動態的裝置不自動播放。
+
+## 其他
+首頁版面沿用已被認可的草案；之前的 FAQ 暫時不放入首頁，待後續細調。
+原聯絡 Email 維持 V3 的設定（正式上線前需再確認）。未進行線上發布，也沒有變更管理工作台或合約生成。
+目前完成靜態結構、圖片、路徑、JavaScript 語法檢查及與 V3 原始檔對比；仍須實際瀏覽器進行桌機／手機和完整需求表操作驗收，再正式上線。

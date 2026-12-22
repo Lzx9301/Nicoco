@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400;500;600&display=swap');
+html{scroll-behavior:smooth}
+#blackshop-editorial{--cream:#f4f0e7;--ink:#32312f;--blue:#899ba9;--lavender:#c8b7cb;--gold:#d9b663;margin:0;background:var(--cream);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:hidden;line-height:1.7;font-size:14px}
+#blackshop-editorial *{box-sizing:border-box}#blackshop-editorial h1,#blackshop-editorial h2,#blackshop-editorial h3,#blackshop-editorial p{margin:0}#blackshop-editorial a{color:inherit;text-decoration:none}#blackshop-editorial .pad{padding-inline:7.4%}
+#blackshop-editorial a:focus-visible,#blackshop-editorial button:focus-visible{outline:2px solid #8d7498;outline-offset:5px}
+#blackshop-editorial .nav{height:77px;display:flex;align-items:center;justify-content:space-between;gap:22px;background:#f6f3ec}
+#blackshop-editorial .brand{display:flex;align-items:baseline;gap:12px;white-space:nowrap}#blackshop-editorial .word{font-family:Georgia,serif;font-weight:500;font-size:29px;letter-spacing:-.075em;line-height:1}#blackshop-editorial .word i{font-weight:400}#blackshop-editorial .cn{font-size:11px;letter-spacing:.1em;color:#66615d}
+#blackshop-editorial .navlinks{display:flex;align-items:center;gap:25px;font-size:12px;white-space:nowrap}#blackshop-editorial .navlinks a:hover{color:#7c6a84}
+#blackshop-editorial .action{display:inline-flex;align-items:center;gap:28px;padding:12px 20px;background:var(--ink);border:1px solid var(--ink);color:#f7f4ed;border-radius:40px;font-size:13px;line-height:1.4;white-space:nowrap;transition:background .25s,color .25s}
+#blackshop-editorial .action span{font-size:18px;line-height:1}#blackshop-editorial .action:hover{background:#dfc17e;color:#34312e;border-color:#dfc17e}
+#blackshop-editorial .hero{position:relative;min-height:520px;aspect-ratio:1.82;max-height:830px;display:flex;align-items:center;isolation:isolate}
+#blackshop-editorial .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;object-position:50% 50%}
+#blackshop-editorial .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(246,239,226,.82) 0%,rgba(247,238,222,.48) 31%,rgba(245,237,220,.06) 55%,transparent 80%);z-index:-1}
+#blackshop-editorial .hero-content{max-width:53%;padding:32px 0 60px}
+#blackshop-editorial .hero h1{font-family:"Noto Serif TC",Georgia,serif;font-size:clamp(39px,6vw,68px);font-weight:600;line-height:1.42;letter-spacing:.015em;color:#2f302d}
+#blackshop-editorial .hero p{font-size:15px;color:#443f38;margin-top:23px;line-height:1.9;letter-spacing:.015em}
+#blackshop-editorial .hero .action{margin-top:28px}
+#blackshop-editorial .hero-scroll{position:absolute;right:7.4%;bottom:24px;color:white;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.09em;display:flex;align-items:center;gap:10px;text-shadow:0 1px 4px #0009}#blackshop-editorial .hero-scroll span{font-size:22px}
+#blackshop-editorial .intro{display:grid;grid-template-columns:1.15fr .85fr;gap:8%;align-items:center;padding-top:85px;padding-bottom:78px}
+#blackshop-editorial .eyebrow{font-size:12px;letter-spacing:.15em;color:#76716a;margin-bottom:15px}
+#blackshop-editorial .intro h2,#blackshop-editorial .title{font-family:"Noto Serif TC",Georgia,serif;font-weight:500;font-size:clamp(29px,4.2vw,47px);line-height:1.5;letter-spacing:.015em}
+#blackshop-editorial .intro p{color:#615c55;line-height:2.05;font-size:14px}
+#blackshop-editorial .intro em{font-style:normal;position:relative;display:inline-block}#blackshop-editorial .intro em:after{content:"";position:absolute;left:0;right:0;bottom:1px;height:8px;background:#dbbf77;z-index:-1}#blackshop-editorial .intro h2{isolation:isolate}
+#blackshop-editorial .works{padding-top:31px;padding-bottom:79px;margin-inline:7.4%;border-top:1px solid #c9c4ba}
+#blackshop-editorial .works-head{display:flex;align-items:baseline;justify-content:space-between;gap:24px}#blackshop-editorial .works-head h2{font-size:24px;font-weight:500;letter-spacing:.06em}#blackshop-editorial .works-head p{font-size:12px;color:#6c6861}
+#blackshop-editorial .logos{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:48px 65px;padding-top:55px;min-height:135px}
+#blackshop-editorial .logos a{display:flex;align-items:center;justify-content:center;width:clamp(150px,28vw,260px);min-height:65px;transition:transform .25s,opacity .25s}
+#blackshop-editorial .logos a:hover{transform:translateY(-5px);opacity:.8}
+#blackshop-editorial .logos img{display:block;width:100%;height:auto;max-height:75px;object-fit:contain}
+#blackshop-editorial .logos.is-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));justify-items:center;gap:36px 48px}
+#blackshop-editorial .logos.is-grid a{width:100%;max-width:230px}
+#blackshop-editorial .logo-region.is-scroll{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-bottom:12px}
+#blackshop-editorial .logo-region.is-scroll .logos{flex-wrap:nowrap;justify-content:flex-start;width:max-content;gap:60px}
+#blackshop-editorial .logo-region.is-scroll .logos a{flex:0 0 190px;width:190px;scroll-snap-align:center}
+#blackshop-editorial .logo-control{display:block;margin:14px 0 0 auto;background:transparent;border:1px solid #bdb6ab;border-radius:25px;font:inherit;font-size:12px;color:var(--ink);padding:5px 15px;cursor:pointer}
+#blackshop-editorial .services{background:#dbe1e3;padding-top:78px;padding-bottom:82px;position:relative}
+#blackshop-editorial .services-head{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:48px}#blackshop-editorial .services-head p{font-size:14px;max-width:280px;color:#555f63;line-height:1.9}
+#blackshop-editorial .service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 9%}
+#blackshop-editorial .service{border-top:1px solid #a5b2b7;display:grid;grid-template-columns:1fr auto;gap:12px;padding-top:24px}
+#blackshop-editorial .service h3{font-family:"Noto Serif TC",Georgia,serif;font-size:25px;font-weight:500;line-height:1.5}
+#blackshop-editorial .service small{display:block;font-family:Georgia,serif;font-style:italic;font-size:16px;color:#57656e;line-height:1.5;margin-top:4px}
+#blackshop-editorial .service p{font-size:13px;line-height:1.9;color:#4d575c;margin-top:13px}
+#blackshop-editorial .service .arrow{color:#4f626b;font-size:26px;text-align:right;line-height:1.8;align-self:start;transition:transform .25s}#blackshop-editorial .service:hover .arrow{transform:translate(3px,-3px)}
+#blackshop-editorial .service:nth-child(2) .arrow{color:#89733c}#blackshop-editorial .service:nth-child(3) .arrow{color:#8d7498}
+#blackshop-editorial .process{padding-top:78px;padding-bottom:84px}
+#blackshop-editorial .process-top{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:45px}
+#blackshop-editorial .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+#blackshop-editorial .step{position:relative;border-top:1px solid #bdb6a7;padding-top:24px}#blackshop-editorial .step:before{content:"";width:12px;height:12px;border-radius:50%;position:absolute;background:#a4b3be;top:-6px;left:0}#blackshop-editorial .step:nth-child(2):before{background:#d6b565}#blackshop-editorial .step:nth-child(3):before{background:#bca7c2}
+#blackshop-editorial .step h3{font-size:19px;font-weight:500;line-height:1.6;margin-bottom:9px}#blackshop-editorial .step p{font-size:13px;color:#666159}
+#blackshop-editorial .contact{background:#393a39;color:#f6f2e9;position:relative;padding:65px 7.4% 72px;display:flex;align-items:center;justify-content:space-between;gap:25px;isolation:isolate;overflow:hidden}
+#blackshop-editorial .contact:before{content:"";position:absolute;width:480px;height:320px;right:-110px;top:-150px;background:radial-gradient(ellipse,#8e7c9c80,transparent 68%);z-index:-1}
+#blackshop-editorial .contact h2{font-family:"Noto Serif TC",Georgia,serif;font-size:clamp(30px,4.1vw,47px);font-weight:400;line-height:1.5}#blackshop-editorial .contact p{margin-top:12px;color:#d9d6cf;font-size:14px}
+#blackshop-editorial .contact .action{background:#d8c6dd;border:1px solid #d8c6dd;color:#343139}
+#blackshop-editorial .mail{display:inline-block;margin-top:15px;text-decoration:underline;text-underline-offset:4px;font-size:13px;color:#e7d8e8}
+#blackshop-editorial .footer{background:#313230;color:#dbd7ce;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:25px;padding-bottom:25px;font-size:11px}
+#blackshop-editorial .footer .word{font-size:23px}
+#blackshop-editorial .admin-link{color:#dbd7ce}
+@media(max-width:720px){#blackshop-editorial .nav{height:66px}#blackshop-editorial .navlinks{display:none}#blackshop-editorial .cn{display:none}#blackshop-editorial .word{font-size:26px}#blackshop-editorial .nav .action{padding:10px 12px;gap:12px;font-size:12px}#blackshop-editorial .hero{min-height:490px;aspect-ratio:auto;align-items:flex-start}#blackshop-editorial .hero img{object-position:65% center}#blackshop-editorial .hero:before{background:linear-gradient(180deg,#f6efdfd9 0%,#f6efdfc4 41%,#f6efdf18 80%)}#blackshop-editorial .hero-content{max-width:100%;padding-top:50px;padding-bottom:30px}#blackshop-editorial .hero h1{font-size:clamp(36px,8vw,52px)}#blackshop-editorial .hero p{font-size:14px;margin-top:14px}#blackshop-editorial .hero .action{margin-top:18px}#blackshop-editorial .intro{grid-template-columns:1fr;gap:23px;padding-top:49px;padding-bottom:46px}#blackshop-editorial .works{padding-bottom:48px}#blackshop-editorial .works-head{flex-direction:column;gap:7px}#blackshop-editorial .logos{padding-top:28px;min-height:125px}#blackshop-editorial .logos a{width:220px;max-width:90%}#blackshop-editorial .logos.is-grid{grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:24px}#blackshop-editorial .services,#blackshop-editorial .process{padding-top:48px;padding-bottom:50px}#blackshop-editorial .services-head,#blackshop-editorial .process-top{flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:30px}#blackshop-editorial .service-grid{grid-template-columns:1fr;gap:24px}#blackshop-editorial .service h3{font-size:22px}#blackshop-editorial .steps{grid-template-columns:1fr;gap:28px}#blackshop-editorial .contact{flex-direction:column;align-items:flex-start;padding-top:48px;padding-bottom:48px}#blackshop-editorial .footer{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#blackshop-editorial *{transition:none!important}}

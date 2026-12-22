@@ -1,0 +1,13 @@
+/* The questionnaire keeps its original DOM, behavior and data format.
+   Change the public-facing palette to match the editorial homepage. */
+:root{--ink:#32312f;--muted:#66625b;--paper:#f4f0e7;--card:#faf8f3;--green:#393a39;--lime:#d8c6dd;--line:#cec9bf;--white:#fff;--radius:15px}
+.nav{background:rgba(246,243,236,.97)}
+.wizard-nav .brand{font-family:Georgia,serif;font-weight:500;font-size:29px;letter-spacing:-1.8px}
+.wizard-nav .brand i{font-weight:400}
+.wizard-nav .brand span{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:500;font-size:12px;letter-spacing:.05em;color:var(--muted)}
+.button{border-radius:25px}
+.button:hover{background:#53565a}
+.button.secondary:hover{background:#e4e6e7}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#899ba9}
+.choice-card:has(input:checked),.choice-chip:has(input:checked){border-color:#899ba9;background:#e2e8ec}
+.progress-fill{background:#899ba9}
