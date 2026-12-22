@@ -130,5 +130,17 @@ q('maintenance','上線後維護方式','radio',['自行維護','開發方定期
 q('service','保固期間、維護範圍、回應需求及續約責任','textarea'),
 q('acceptance','驗收人員、驗收時間、測試環境與成功條件','textarea'),
 q('excluded','不包含項目、特殊限制、其他補充','textarea')];
+/* V5 structured follow-up questions; original definition IDs remain unchanged. */
+const extend=(id,questions)=>modules.find(m=>m.id===id).questions.push(...questions);
+design.push(q('pageStates','需要的特殊頁面／操作狀態','multi',['成功／完成','失敗／錯誤','空資料／無結果','登入限制','404','待討論'], '有交易、表單或會員流程時請確認；不是每個狀態都一定需要獨立版型。'));
+extend('forms',[q('attachmentRules','附件格式、大小與數量（需要附件時）','textarea'),q('failureFlow','送出失敗、重複提交與資料留存方式','textarea')]);
+extend('commerce',[q('checkoutMode','預期下單／收款方式','radio',['購物車後線上付款','人工確認訂單與收款','外部商城／付款連結','待討論']),q('shippingChoice','實體商品交付方式','multi',['自行出貨','門市自取','物流串接','待討論']),q('orderPermissions','訂單修改／刪除的狀態限制與處理人員','textarea',[],'例如已付款訂單不得直接改金額；測試訂單與正式訂單如何區分。'),q('initialData','初始商品、規格與圖片由誰上架？','textarea')]);
+extend('payment',[q('reconciliation','對帳／異常付款如何追蹤、核對及通知？','textarea',[],'例如付款失敗、逾期、重複通知、付款與訂單不符。')]);
+extend('admin',[q('multiBranch','是否有多分店／多人分權？','radio',['是','否','待討論']),q('audit','操作紀錄、刪除限制及恢復方式','textarea',[],'例如誰可刪除測試資料、正式訂單是否禁止刪除、是否留存操作紀錄。')]);
+extend('notify',[q('fallback','通知失敗後備方式與人工處理責任','textarea')]);
+technical.push(q('ownership','網域、主機、資料庫、第三方帳號及存取權歸屬','textarea',[],'請確認由誰申請、持有、付費與續約，不要提供密碼。'));
+planning.push(q('revisionRounds','期望設計修改輪次','radio',['1 輪','2 輪','3 輪','希望協議','待討論']),q('handoffOwner','交付項目、格式與接收人','textarea'),q('warrantyPeriod','期望保固／維護期間','radio',['1 個月','3 個月','6 個月','1 年','另行討論','待討論']),q('maintenanceScope','需要的維護服務','multi',['原有已確認功能異常修復','安全性及版本更新','備份與還原','內容／資料更新協助','第三方服務異常排查','新功能或既有功能調整（另行評估）','待討論']),q('changes','需求變更與追加工作處理方式','radio',['新增或變更範圍先評估費用與時程','希望另訂維護／追加方案','待討論']),q('acceptanceMethod','期望驗收方式','multi',['測試環境操作','逐項驗收清單','手機／桌機測試','資料與權限測試','第三方交易測試（如適用）','待討論']),q('acceptanceDeadline','驗收回覆期限與未通過項目處理','textarea'));
+/* Concrete business-facing success scenarios for each selected module. */
+for(const m of modules)m.questions.push(q('acceptanceScenario','希望如何確認這項功能可以正常使用？','textarea',[],'例如：顧客填完表單後會收到確認訊息，管理者可查看紀錄。可留空，開發方訪談時共同制定。'));
 window.NICOCO_FORM={types,statuses,base,design,modules,technical,planning};
 })();
