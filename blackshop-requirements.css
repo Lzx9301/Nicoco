@@ -145,3 +145,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media print{.resolution-feedback,.deferred-checks{display:none!important}}
 .resolution-card>summary{cursor:pointer;font-size:15px;color:#393d3b;line-height:1.5;font-weight:700}
 .resolution-card[open]>summary{margin-bottom:8px}
+
+.resolution-multi{border:1px solid #d4d9d5;background:#fffefa;border-radius:10px;padding:14px;display:grid;gap:10px}
+.resolution-multi fieldset{min-width:0;margin:0;padding:0;border:0}
+.resolution-multi legend{font-size:13px;color:#565d59;margin-bottom:10px}
+.resolution-multi .button{justify-self:start}
+.resolution-multi-error{color:#9b4938;font-size:13px;margin:0}
+.resolution-multi-error:empty{display:none}
+@media(max-width:580px){.resolution-multi .button{width:100%;text-align:center}}

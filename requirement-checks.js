@@ -176,7 +176,7 @@ function resolutionActions(s,id){
  'variant-field':()=>[A('add-variant','加入商品規格欄位','每款商品可以保存顏色、尺寸等規格。',addValue(['details','commerce','stock_fields'],'規格（尺寸／顏色）')),removeDetail('commerce','products','多規格商品','不需要多規格商品')],
  'stock-field':()=>[A('add-stock','加入庫存數量欄位','保留自動扣除庫存，並加入庫存數量欄位。',addValue(['details','commerce','stock_fields'],'庫存數量')),detail('manual-stock','commerce','stock_deduct','店家手動調整'),detail('no-stock','commerce','stock_deduct','不需要庫存管理')],
  'guest-lookup':()=>['訂單編號搭配 Email 或手機驗證','專屬安全訂單查詢連結','聯絡店家人工查詢','僅會員可線上查詢','希望開發方建議（待確認）'].map((v,i)=>detail('lookup-'+i,'commerce','guestLookup',v)),
- 'manual-pay-method':()=>['銀行轉帳','貨到付款','門市付款','店家另行聯絡付款','外部付款連結','希望開發方建議（待確認）'].map((v,i)=>detail('pay-'+i,'commerce','manualPayMethods',[v],v,'先記錄此付款方式，可返回原題複選其他方式。')),
+ 'manual-pay-method':()=>[{id:'pay-methods',title:'確認付款方式',desc:'可複選所有店家接受的付款方式，確認後一次儲存。',ops:[],input:{type:'multi',path:['details','commerce','manualPayMethods'],options:['銀行轉帳','貨到付款','門市付款','店家另行聯絡付款','外部付款連結','希望開發方建議（待確認）'],exclusive:['希望開發方建議（待確認）']}}],
  'delivery-choice':()=>[['顧客自行選宅配／超商／自取','宅配／超商／自取各自設定運費規則'],['顧客自行選宅配／超商／自取','所有方式同一運費規則'],['固定一種配送方式','所有方式同一運費規則'],['店家人工確認配送方式','店家人工確認運費']].map(([v,fee],i)=>A('delivery-'+i,v+'；'+fee,'儲存配送與運費方式，實際費率另行確認。',set(['details','commerce','deliverySelection'],v),set(['details','commerce','deliveryFeeMode'],fee))),
  'admin-roles':()=>[A('single','只保留最高管理員','設為單一管理角色及不需分店分權；舊分店細節留在草稿但不納入文件。',set(['details','admin','roles'],['最高管理員']),set(['details','admin','multiBranch'],'否')),A('multi','保留多角色／分店管理','改為依角色及分店限制資料和操作；細節需共同確認。',set(['details','admin','matrix_mode'],'依分店／部門隔離資料'),set(['details','admin','multiBranch'],'是'))],
  'form-purpose':()=>[A('message','加入詢問內容','讓顧客填寫想詢問的問題。',addValue(['details','forms','fields_items'],'訊息內容')),...['只收集聯絡資料，店家後續回覆','收集收件資料，店家人工確認','希望開發方建議（待確認）'].map((v,i)=>detail('purpose-'+i,'forms','formPurpose',v))],
@@ -220,10 +220,17 @@ function applyResolution(s,id,choice,value){
  const action=resolutionActions(s,id).find(x=>x.id===choice);if(!action)return null;
  const ops=action.ops.slice();
  if(action.input){
-  const v=String(value??'').trim();if(!v)return null;
-  if(action.input.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return null;
-  if(action.input.type==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;
-  ops.push(set(action.input.path,v));
+  if(action.input.type==='multi'){
+   if(!Array.isArray(value)||!value.length||value.some(v=>!action.input.options.includes(v)))return null;
+   const v=[...new Set(value)];
+   if(v.length>1&&v.some(x=>action.input.exclusive?.includes(x)))return null;
+   ops.push(set(action.input.path,v));
+  }else{
+   const v=String(value??'').trim();if(!v)return null;
+   if(action.input.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))return null;
+   if(action.input.type==='date'&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;
+   ops.push(set(action.input.path,v));
+  }
  }
  const undo=[];
  for(const op of ops){

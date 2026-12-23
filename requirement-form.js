@@ -156,9 +156,14 @@ function quickUI(c){
  return '<div class="quick-resolution"><div class="field-heading"><label for="quick-'+esc(c.id)+'">'+esc(q.label)+'</label>'+help(q.label,'可直接修改處理方式。若需要比較各項差異，請使用下方「修改」按鈕，查看每個選項旁的說明。')+'</div><select id="quick-'+esc(c.id)+'" data-quick-check="'+esc(c.id)+'"><option value="">尚未指定（選擇處理方式）</option>'+q.options.map(o=>'<option value="'+esc(o)+'"'+(o===value?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'+(q.type==='multi'?'<small>此選單會將配送方式改為一種；若需保留多種，請使用下方「修改交付方式」。</small>':'')+'</div>';
 }
 function checkLinks(c){const targets=H.targets[c.id]||[];return targets.length?'<div class="check-links">'+targets.map((t,i)=>'<button type="button" class="button secondary small" data-check-id="'+esc(c.id)+'" data-check-target="'+i+'">'+esc(t[2])+' →</button>').join('')+'</div>':'<button type="button" class="button secondary small" data-go-step="'+c.step+'">查看相關步驟</button>';}
+function multiResolutionUI(c,a){
+ const input=a.input, current=input.path.reduce((obj,key)=>obj?.[key],state),selected=Array.isArray(current)?current:[];
+ const group=c.id+'-'+a.id;
+ return '<div class="resolution-multi" data-resolution-multi="'+esc(group)+'"><fieldset><legend>'+esc(a.desc)+'</legend><div class="choice-chips">'+input.options.map(v=>'<label class="choice-chip"><input type="checkbox" name="'+esc(group)+'" data-action-multi="'+esc(a.id)+'" value="'+esc(v)+'"'+(selected.includes(v)?' checked':'')+(input.exclusive?.includes(v)?' data-exclusive="true"':'')+'> '+esc(v)+'</label>').join('')+'</div></fieldset><p class="resolution-multi-error" data-multi-error role="status"></p><button type="button" class="button small" data-resolve-check="'+esc(c.id)+'" data-resolve-action="'+esc(a.id)+'">確認所選付款方式</button></div>';
+}
 function resolutionUI(c,index){
  const actions=C.resolutionActions(state,c.id);
- const options=actions.map(a=>a.input?'<div class="resolution-option resolution-input"><label for="resolve-'+esc(c.id+'-'+a.id)+'"><strong>'+esc(a.title)+'</strong><small>'+esc(a.desc)+'</small></label><div class="resolution-input-row"><input id="resolve-'+esc(c.id+'-'+a.id)+'" type="'+esc(a.input.type)+'" data-action-input="'+esc(a.id)+'" value="'+esc(state.answers[a.input.path[1]]||'')+'"><button type="button" class="button secondary small" data-resolve-check="'+esc(c.id)+'" data-resolve-action="'+esc(a.id)+'">儲存</button></div></div>':'<button type="button" class="resolution-option" data-resolve-check="'+esc(c.id)+'" data-resolve-action="'+esc(a.id)+'"><span><strong>'+esc(a.title)+'</strong><small>'+esc(a.desc)+'</small></span><span class="resolution-arrow" aria-hidden="true">→</span></button>').join('');
+ const options=actions.map(a=>a.input?.type==='multi'?multiResolutionUI(c,a):a.input?'<div class="resolution-option resolution-input"><label for="resolve-'+esc(c.id+'-'+a.id)+'"><strong>'+esc(a.title)+'</strong><small>'+esc(a.desc)+'</small></label><div class="resolution-input-row"><input id="resolve-'+esc(c.id+'-'+a.id)+'" type="'+esc(a.input.type)+'" data-action-input="'+esc(a.id)+'" value="'+esc(state.answers[a.input.path[1]]||'')+'"><button type="button" class="button secondary small" data-resolve-check="'+esc(c.id)+'" data-resolve-action="'+esc(a.id)+'">儲存</button></div></div>':'<button type="button" class="resolution-option" data-resolve-check="'+esc(c.id)+'" data-resolve-action="'+esc(a.id)+'"><span><strong>'+esc(a.title)+'</strong><small>'+esc(a.desc)+'</small></span><span class="resolution-arrow" aria-hidden="true">→</span></button>').join('');
  return '<details class="resolution-card" data-resolution-card="'+esc(c.id)+'"'+(index===0?' open':'')+'><summary><strong>'+esc(c.label)+'</strong></summary><p>'+esc(c.why)+'</p><div class="resolution-choices"><h5>你希望怎麼處理？</h5>'+options+'<button type="button" class="resolution-option defer-option" data-defer-check="'+esc(c.id)+'"><span><strong>還沒決定，請開發方協助</strong><small>保留原需求，這一項會寫入需求書的待確認清單，不視為已解決。</small></span><span aria-hidden="true">→</span></button></div><details class="manual-check-edit"><summary>想自己修改原本的欄位</summary><p>'+esc(c.suggest)+'</p>'+quickUI(c)+checkLinks(c)+'</details></details>';
 }
 function checksUI(){
@@ -180,7 +185,7 @@ function bindReview(){
  $('exportWord').onclick=()=>{try{download(basename+'-網站需求書.docx',window.BLACKSHOP_DOCX.build(reportModel()),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');$('exportStatus').textContent='Word 需求書下載已開始。';}catch(err){$('exportStatus').textContent='Word 匯出失敗，請使用 HTML 或列印 PDF。';console.error(err);}};
  $('exportHtml').onclick=()=>{download(basename+'-網站需求書.html',reportDocument(),'text/html;charset=utf-8');$('exportStatus').textContent='需求書下載已開始。請將檔案附於 Email 寄出。';};
  $('printReport').onclick=()=>window.print();
- $('exportJson').onclick=()=>{const snapshot={schemaVersion:2,definitionVersion:'universal-v13.0.0',recommendations:C.recommendations(state),layoutEstimate:C.layoutEstimate(state),suggestedScreens:C.screens(state),documentRevision:state.revision,status:'initial-intake',revisionHistory:state.revisionHistory,checks:C.checks(state),pendingItems:C.pending(D,state),requestId:state.id,createdAt:state.createdAt,generatedAt:new Date().toISOString(),projectType:state.type,projectTypeLabel:typeName(),answers:activeAnswers([...D.base,...D.design,...D.technical,...D.planning],state.answers),scope:D.modules.map(m=>({id:m.id,label:m.name,status:state.scope[m.id]||'unselected',statusLabel:statusName(state.scope[m.id]),...((state.scope[m.id]==='need'||state.scope[m.id]==='unsure')?{answers:activeAnswers(m.questions,state.details[m.id]||{},m.id)}:{})})),sections:reportModel().sections};download(basename+'-需求資料.json',JSON.stringify(snapshot,null,2),'application/json;charset=utf-8');};
+ $('exportJson').onclick=()=>{const snapshot={schemaVersion:2,definitionVersion:'universal-v14.0.0',recommendations:C.recommendations(state),layoutEstimate:C.layoutEstimate(state),suggestedScreens:C.screens(state),documentRevision:state.revision,status:'initial-intake',revisionHistory:state.revisionHistory,checks:C.checks(state),pendingItems:C.pending(D,state),requestId:state.id,createdAt:state.createdAt,generatedAt:new Date().toISOString(),projectType:state.type,projectTypeLabel:typeName(),answers:activeAnswers([...D.base,...D.design,...D.technical,...D.planning],state.answers),scope:D.modules.map(m=>({id:m.id,label:m.name,status:state.scope[m.id]||'unselected',statusLabel:statusName(state.scope[m.id]),...((state.scope[m.id]==='need'||state.scope[m.id]==='unsure')?{answers:activeAnswers(m.questions,state.details[m.id]||{},m.id)}:{})})),sections:reportModel().sections};download(basename+'-需求資料.json',JSON.stringify(snapshot,null,2),'application/json;charset=utf-8');};
  $('copySummary').onclick=async()=>{try{await navigator.clipboard.writeText(summaries());$('exportStatus').textContent='已複製摘要。請記得附上完整需求書。';}catch{$('exportStatus').textContent='剪貼簿無法使用，請下載需求書或手動複製下方內容。';}};
  $('emailLink').href='mailto:nicoliu930226@gmail.com?subject='+encodeURIComponent('網站需求 '+state.id)+'&body='+encodeURIComponent(summaries()+'\n\n（請附上已下載的完整需求書）');
 }
@@ -216,7 +221,13 @@ function go(s,keepGuide=false){if(s>state.step&&!valid())return;resolutionMessag
 $('wizardForm').addEventListener('submit',e=>{e.preventDefault();if(state.step<6)go(state.step+1);});
 $('prev').onclick=()=>go(state.step-1);
 function refreshChecks(){for(const el of $('stepContent').querySelectorAll('[data-module-panel]')){const m=el.dataset.modulePanel,p=C.pending(D,state).filter(x=>x.id.startsWith(m+':')).length;const counter=el.querySelector('summary small');if(counter)counter.textContent=statusName(state.scope[m])+' · '+p+' 項待確認';}const layout=$('layoutLive');if(layout)layout.innerHTML=layoutUI();const live=$('liveChecks');if(live)live.innerHTML=checksUI();updateGuide();}
-function change(e){const el=e.target;if(el.matches('[data-action-input]'))return;
+function change(e){const el=e.target;
+ if(el.matches('[data-action-multi]')){
+  const group=el.closest('[data-resolution-multi]');if(!group)return;
+  if(el.checked){for(const other of group.querySelectorAll('[data-action-multi]')){if(other!==el&&(el.dataset.exclusive==='true'||other.dataset.exclusive==='true'))other.checked=false;}}
+  const error=group.querySelector('[data-multi-error]');if(error)error.textContent='';return;
+ }
+ if(el.matches('[data-action-input]'))return;
  if(el.matches('[data-field]')||el.matches('[data-scope]')||el.matches('[data-type-choice]')||el.matches('[data-quick-check]')){resolutionMessage='';lastResolution=null;}
  if(el.matches('[data-quick-check]')){
   const map=quickFields[el.dataset.quickCheck];if(!map||!el.value)return;
@@ -262,7 +273,12 @@ function resolveCheck(button){
  const id=button.dataset.resolveCheck,choice=button.dataset.resolveAction;
  const a=C.resolutionActions(state,id).find(x=>x.id===choice);if(!a)return;
  let value;
- if(a.input){
+ if(a.input?.type==='multi'){
+  const group=button.closest('[data-resolution-multi]');
+  if(!group)return;
+  value=Array.from(group.querySelectorAll('[data-action-multi]:checked'),x=>x.value);
+  if(!value.length){const error=group.querySelector('[data-multi-error]');if(error)error.textContent='請至少選擇一種付款方式，或選擇留待開發方確認。';return;}
+ }else if(a.input){
   const field=button.closest('[data-resolution-card]')?.querySelector('[data-action-input="'+choice+'"]');
   if(!field||!field.value||field.checkValidity?.()===false){field?.reportValidity?.();field?.focus?.();$('error').textContent='請先填寫有效的資料再儲存。';return;}
   value=field.value;
@@ -271,7 +287,7 @@ function resolveCheck(button){
  if(!result){$('error').textContent='無法套用，請檢查填寫內容。';return;}
  lastResolution={kind:'action',undo:result.undo};
  const remains=C.checks(state).some(c=>c.id===id);
- showResolution('已套用：'+result.title+'。'+(remains?'這項仍須確認，請查看更新後的提醒。':'這項提醒已解除。'));
+ showResolution('已套用：'+result.title+(a.input?.type==='multi'?'（'+value.join('、')+'）':'')+'。'+(remains?'這項仍須確認，請查看更新後的提醒。':'這項提醒已解除。'));
 }
 function deferCheck(id){
  if(!C.checks(state).some(c=>c.id===id))return;
