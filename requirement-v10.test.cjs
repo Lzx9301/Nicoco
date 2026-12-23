@@ -10,7 +10,7 @@ for(const f of ['requirement-form-data.js','requirement-checks.js','requirement-
 const get=()=>JSON.parse(raw),range=()=>C.layoutEstimate(get()),html=()=>el('stepContent').innerHTML;
 assert.deepEqual(range().front,{min:1,max:1});
 assert.ok(html().includes('目前建議前台版型'));
-assert.ok(html().indexOf('目前建議前台版型')<html().indexOf('如果有特別期望的前台版型數'));
+assert.ok(html().indexOf('目前建議前台版型')<html().indexOf('如果已經知道想做幾種不同的頁面設計'));
 function page(value,checked=true){el('stepContent').events.change({target:{matches:s=>s==='[data-field]',dataset:{prefix:'main',field:'pages'},type:'checkbox',name:'main-pages',value,checked}})}
 page('關於我們');page('產品／服務');page('聯絡我們');
 assert.deepEqual(range().front,{min:1,max:4});assert.ok(html().includes('1–4 <small>種'));
@@ -32,4 +32,4 @@ const empty=C.layoutEstimate({answers:{pages:[]},scope:{},details:{}});assert.de
 const unknown=C.layoutEstimate({answers:{pages:['其他／待討論']},scope:{custom:'need'},details:{}});assert.ok(unknown.unresolved);assert.equal(unknown.front.max,0);
 for(let i=2;i<6;i++)el('wizardForm').events.submit({preventDefault(){}});
 assert.equal(get().step,6);assert.ok(html().includes('建議版型數量與估算依據'));el('exportJson').onclick();
-(async()=>{const j=JSON.parse(await downloads[0].text());assert.deepEqual(j.layoutEstimate.front,before);assert.equal(j.definitionVersion,'universal-v14.0.0');assert.equal(j.answers.uniquePages,'2');console.log('PASS V10: live page tick/untick, live function choices, separate back office, external and future scopes, original preference, report and JSON.');})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const j=JSON.parse(await downloads[0].text());assert.deepEqual(j.layoutEstimate.front,before);assert.equal(j.definitionVersion,'universal-v15.0.0');assert.equal(j.answers.uniquePages,'2');console.log('PASS V10: live page tick/untick, live function choices, separate back office, external and future scopes, original preference, report and JSON.');})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),C=require('../requirement-checks.js');
+const base=path.resolve(__dirname,'..'),draft={version:2,id:'V15-PLAIN-TEST',type:'brand',step:3,maxStep:6,answers:{email:'test@example.test',pages:['首頁']},scope:{notify:'need',admin:'need',commerce:'need',payment:'later'},details:{notify:{channels:['Email','LINE'],events:['付款成功／失敗','訂單成立'],paymentSource:'網站後台人工確認後自動通知'},commerce:{checkoutMode:'人工確認訂單與收款',manualPayMethods:['銀行轉帳','貨到付款']}}};
+let raw=JSON.stringify(draft),downloads=[];
+class El{constructor(){this.style={};this.dataset={};this.innerHTML='';this.textContent='';this.events={}}addEventListener(n,f){this.events[n]=f}querySelectorAll(){return []}append(){}click(){}remove(){}}
+const els=new Map(),el=id=>{if(!els.has(id))els.set(id,new El);return els.get(id)};
+const ctx={window:{scrollTo(){},print(){}},document:{getElementById:el,createElement:()=>new El,body:new El},localStorage:{getItem:()=>raw,setItem:(k,v)=>raw=v,removeItem:()=>raw=null},location:{search:''},URLSearchParams,URL:{createObjectURL(b){downloads.push(b);return 'blob:test'},revokeObjectURL(){}},Blob,TextEncoder,Date,Math,console,setTimeout:()=>0,navigator:{}};
+vm.createContext(ctx);
+for(const f of ['requirement-form-data.js','requirement-checks.js','requirement-docx.js','requirement-help.js','requirement-form.js'])vm.runInContext(fs.readFileSync(path.join(base,f),'utf8'),ctx,{filename:f});
+const D=ctx.window.NICOCO_FORM,get=()=>JSON.parse(raw),html=()=>el('stepContent').innerHTML;
+assert.ok(html().includes('顧客什麼時候會收到付款結果通知？'));
+assert.ok(html().includes('店家確認收到款項後，網站自動傳通知'));
+assert.ok(html().includes('value="網站後台人工確認後自動通知" data-field="paymentSource" data-prefix="notify" checked'));
+assert.ok(html().includes('data-advanced-group="3:notify"><summary>進階設定'));
+assert.ok(html().indexOf('data-field-target="notify:paymentSource"')<html().indexOf('data-advanced-group="3:notify"'));
+assert.ok(html().includes('不是指一般個人 Gmail 或 LINE 帳號'));
+assert.ok(C.pending(D,get()).some(p=>p.id==='notify:volumeRange'&&p.owner==='開發方建議'&&p.reason.includes('不需客戶事先決定')));
+el('stepContent').events.toggle({target:{matches:s=>s==='[data-advanced-group]',dataset:{advancedGroup:'3:notify'},open:true}});
+el('stepContent').events.change({target:{matches:s=>s==='[data-field]',dataset:{prefix:'notify',field:'accountReady'},type:'radio',name:'notify-accountReady',value:'尚未申請／待討論',checked:true}});
+assert.ok(html().includes('data-advanced-group="3:notify" open'));
+assert.equal(get().details.notify.accountReady,'尚未申請／待討論');assert.deepEqual(get().details.commerce.manualPayMethods,['銀行轉帳','貨到付款']);
+for(let i=0;i<3;i++)el('wizardForm').events.submit({preventDefault(){}});
+assert.ok(html().includes('顧客什麼時候會收到付款結果通知？'));
+el('exportJson').onclick();el('exportWord').onclick();
+(async()=>{const j=JSON.parse(await downloads[0].text());assert.equal(j.definitionVersion,'universal-v15.0.0');assert.equal(j.scope.find(s=>s.id==='notify').answers.paymentSource,'網站後台人工確認後自動通知');assert.ok(j.sections.some(s=>s.rows.some(r=>r[1]==='店家確認收到款項後，網站自動傳通知')));assert.ok(j.pendingItems.some(p=>p.id==='notify:volumeRange'&&p.owner==='開發方建議'));assert.equal(Buffer.from(await downloads[1].arrayBuffer()).subarray(0,2).toString(),'PK');console.log('PASS V15: plain options with stable values, advanced grouping, open state preserved, developer-owned pending, plain report and raw JSON.');})().catch(e=>{console.error(e);process.exitCode=1});
