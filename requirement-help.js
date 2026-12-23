@@ -115,6 +115,15 @@ reconciliation:'核對網站訂單與實際收款，找出未付款、重複收�
 };
 const modules={payment:'金流是讓顧客透過付款服務完成交易並回傳結果；人工轉帳或外部收款也可以，不一定要串接。',shipping:'物流模組處理配送與物流服務整合。若店家自行寄件或自取，可以不做自動串接。',content:'CMS（內容管理系統）：讓管理者不必修改程式碼，即可自行更新指定內容。',integration:'API 是不同系統交換資料的介面，例如網站與門市庫存系統同步。',admin:'後台是店家或管理者專用的操作介面，不是一般顧客看到的網站。',invoice:'可選擇與發票服務整合，也可由店家在其他系統自行開立。'};
 const targets={
+'variant-field':[[3,'commerce:stock_fields','確認規格欄位'],[3,'commerce:products','確認商品類型']],
+'stock-field':[[3,'commerce:stock_fields','確認庫存欄位'],[3,'commerce:stock_deduct','確認扣庫存方式']],
+'guest-lookup':[[3,'commerce:guestLookup','選擇訪客查詢方式']],
+'manual-pay-method':[[3,'commerce:manualPayMethods','選擇付款方式']],
+'delivery-choice':[[3,'commerce:deliverySelection','選擇配送方式'],[3,'commerce:deliveryFeeMode','確認運費方式']],
+'admin-roles':[[3,'admin:matrix_mode','確認權限'],[3,'admin:multiBranch','確認分店需求']],
+'form-purpose':[[3,'forms:fields_items','確認表單欄位'],[3,'forms:formPurpose','確認表單用途']],
+'notify-routing':[[3,'notify:eventRouting','確認通知規則']],
+
 'screen-review':[[1,'main:uniquePages','確認版型數量'],[1,'main:screenReview','確認功能畫面呈現方式']],
 'member-screen':[[1,'main:pages','修改預計頁面'],[1,'main:memberPresentation','確認會員畫面呈現方式']],
 'stock-choice':[[3,'commerce:stock_deduct','修改庫存扣除方式'],[3,'commerce:stock_fields','確認商品欄位']],

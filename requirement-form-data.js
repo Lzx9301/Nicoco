@@ -214,5 +214,18 @@ base.push({...q('landingArrangement','一頁式網站與功能畫面的安排','
 base.push({...q('salesArrangement','不使用網站內訂單系統時的銷售方式','radio',['外部購物連結或人工接單','待討論']),optional:true});
 technical.push({...q('migrationArrangement','全新網站是否仍要搬移舊資料？','radio',['全新網站但搬移舊資料','待討論']),optional:true});
 extend('booking',[{...q('depositArrangement','訂金人工收款方式','radio',['人工收款與核對','待討論']),optional:true}]);
+/* V13: operational details only when applicable, with legacy values retained. */
+const addAfter=(list,id,...items)=>list.splice(list.findIndex(x=>x.id===id)+1,0,...items);
+const moduleQ=id=>modules.find(m=>m.id===id).questions;
+const range=(list,id,label,options,help)=>{const old=list.find(x=>x.id===id);old.optional=true;old.note=true;old.label+='（原有精確資料／選填）';list.splice(list.indexOf(old),0,{...q(id+'Range',label,'radio',options,help),legacyKey:id,owner:'共同確認'});};
+range(design,'contentPages','需要開發方代為上稿的頁面／文章約有多少？',['不需代上稿','1–5 篇／頁','6–20 篇／頁','21–50 篇／頁','51–100 篇／頁','101 篇／頁以上','尚未統計（待確認）'],'指需要開發方實際輸入的內容數，不是版型數；商品上架另計。');
+range(moduleQ('members'),'count','預估網站會員規模',['100 人以下','101–1,000 人','1,001–5,000 人','5,001–10,000 人','10,001 人以上','尚未統計（待確認）'],'選大致規模即可，不需精確清點。');
+range(moduleQ('notify'),'volume','預估每月發送通知的量',['100 則以下','101–1,000 則','1,001–5,000 則','5,001–10,000 則','10,001 則以上','還不確定（待確認）'],'通知次數不是會員人數；有多個管道時可能分別計費。');
+addAfter(moduleQ('notify'),'volume',{...q('accountReady','通知服務帳號目前狀況','radio',['已有服務帳號','尚未申請／待討論','只由店家人工發送','希望開發方建議（待確認）']),owner:'共同確認'});
+addAfter(moduleQ('forms'),'fields_items',{...q('formPurpose','沒有詢問內容時，表單用來做什麼？','radio',['只收集聯絡資料，店家後續回覆','收集收件資料，店家人工確認','希望開發方建議（待確認）']),owner:'共同確認'});
+addAfter(moduleQ('commerce'),'features',{...q('guestLookup','未登入的顧客如何查訂單？','radio',['訂單編號搭配 Email 或手機驗證','專屬安全訂單查詢連結','聯絡店家人工查詢','僅會員可線上查詢','希望開發方建議（待確認）']),owner:'共同確認'});
+addAfter(moduleQ('commerce'),'checkoutMode',{...q('manualPayMethods','店家人工收款時，顧客如何付款？','multi',['銀行轉帳','貨到付款','門市付款','店家另行聯絡付款','外部付款連結','希望開發方建議（待確認）']),exclusive:['希望開發方建議（待確認）'],owner:'共同確認'});
+addAfter(moduleQ('commerce'),'manualShippingRules_recipient',{...q('deliverySelection','顧客如何選擇配送方式？','radio',['顧客自行選宅配／超商／自取','固定一種配送方式','店家人工確認配送方式','希望開發方建議（待確認）']),owner:'共同確認'},{...q('deliveryFeeMode','不同配送方式的運費如何計算？','radio',['所有方式同一運費規則','宅配／超商／自取各自設定運費規則','店家人工確認運費','希望開發方建議（待確認）']),owner:'共同確認'});
+addAfter(moduleQ('notify'),'rules_actions',{...q('eventRouting','每種通知事件使用的管道與發送時機','radio',['所有事件使用相同設定','各事件分別設定（細節待確認）','希望開發方建議（待確認）'],'例如訂單成立寄 Email，人工確認收款後才發 LINE。'),owner:'共同確認'});
 window.NICOCO_FORM={types,statuses,base,design,modules,technical,planning};
 })();
