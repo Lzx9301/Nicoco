@@ -3,58 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="白拉克夏 Black shop，網站設計與客製化開發。從一頁式網站、品牌官網到電商及專屬系統，依需求共同規劃。">
 <title>白拉克夏 Black shop｜網站設計與客製開發</title>
+<meta name="description" content="白拉克夏 Black shop，網站設計與客製化開發。從一頁式網站、品牌官網到電商及專屬系統，依需求共同規劃。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@500;600&display=swap">
 <link rel="stylesheet" href="blackshop-home.css">
-<script src="blackshop-portfolio.js" defer></script>
+<script src="site-config.js" defer></script>
+<script src="blackshop-home.js" defer></script>
 </head>
-<body id="blackshop-editorial">
-<header class="nav pad">
-<a class="brand" href="index.html"><span class="word">black <i>shop.</i></span><span class="cn">白拉克夏</span></a>
-<nav class="navlinks" aria-label="主選單"><a href="#be-about">關於我們</a><a href="#be-services">網站服務</a><a href="#be-works">合作作品</a><a href="#be-contact">聯絡我們</a></nav>
-<a href="requirements.html" class="action">開始訂製 <span aria-hidden="true">↗</span></a>
+<body>
+<header class="mast" id="top">
+<div class="mast-in">
+<p class="word">black <i>shop.</i></p>
+<h1><span>把你的想法，</span><span>做成你的網站。</span></h1>
+<p>白拉克夏｜網站設計與客製開發</p>
+</div>
 </header>
+<nav class="nav" aria-label="主選單"><div>
+<a href="#be-services">網站服務</a><a href="#be-works">作品集</a><a href="#be-about">關於我們</a><a href="#be-process">合作方式</a><a href="#be-contact">聯絡我們</a><a class="go" href="requirements.html">開始訂製</a>
+</div></nav>
 <main>
-<section class="hero pad">
-<img src="assets/studio-hero.jpg" alt="暖金色日光照進設計工作室，桌上的筆記型電腦與色彩樣張" width="1450" fetchpriority="high">
-<div class="hero-content">
-<h1>把你的想法，<br>做成你的網站。</h1>
-<p>白拉克夏｜網站設計與客製開發<br>從品牌的第一個頁面，到完整的數位體驗。</p>
-<a href="requirements.html" class="action">打造我的網站 <span aria-hidden="true">↗</span></a>
+<section class="panel blue" id="be-services">
+<h2>網站服務</h2>
+<p class="lead">從簡單開始，也能量身打造。</p>
+<div class="cards">
+<div><h3>一頁式網站</h3><p>活動、個人品牌、產品介紹，快速傳達核心資訊。</p><a class="see is-demo" href="demo/nail/index.html" target="_blank" rel="noopener noreferrer"><b>示範</b><span>美甲工作室，含線上預約</span></a></div>
+<div><h3>品牌形象官網</h3><p>品牌故事、服務內容與響應式設計，建立完整的品牌形象。</p><a class="see" href="https://www.arochemy.com/brand.html" target="_blank" rel="noopener noreferrer"><b>作品</b><span>AROCHEMY 品牌故事</span></a></div>
+<div><h3>電商購物網站</h3><p>商品、購物車、付款與訂單管理，規劃完整購物體驗。</p><a class="see" href="https://www.arochemy.com/products.html" target="_blank" rel="noopener noreferrer"><b>作品</b><span>AROCHEMY 線上商店</span></a></div>
+<div><h3>客製化系統</h3><p>預約、會員、管理後台與特殊功能，依照需求開發。</p><a class="see" href="https://formonethread.web.app/" target="_blank" rel="noopener noreferrer"><b>作品</b><span>一線一飾 手繩客製下單</span></a></div>
 </div>
-<a class="hero-scroll" href="#be-about">向下探索 <span aria-hidden="true">↓</span></a>
+<p class="key">「作品」是實際上線的網站，「示範」是白拉克夏製作的體驗樣品，店家與內容皆為虛構。</p>
+<a class="btn" href="requirements.html">開始訂製網站</a>
 </section>
-<section id="be-about" class="intro pad">
-<div><div class="eyebrow">關於白拉克夏</div><h2>我們設計網站，<br>也在乎每個品牌的<em>不同。</em></h2></div>
-<p>好的網站不只是精緻的畫面，而是讓你的想法有一個清楚、獨特的呈現方式。從視覺設計、使用體驗到功能開發，我們依照品牌的需求，找到適合你的解決方案。</p>
-</section>
-<section id="be-works" class="works">
-<div class="works-head"><h2>合作作品</h2><p>選擇品牌標誌，前往作品官網 ↗</p></div>
-<div class="logo-region" id="logo-region"><div class="logos" id="portfolio-logos">
-<a href="https://www.arochemy.com/" target="_blank" rel="noopener noreferrer" aria-label="查看 AROCHEMY 網站（新分頁）"><img src="assets/arochemy-logo.png" alt="AROCHEMY Essential Oil" width="1182" height="211" loading="lazy"></a>
-</div></div>
-</section>
-<section id="be-services" class="services pad">
-<div class="services-head">
-<div><div class="eyebrow">網站設計服務</div><h2 class="title">從簡單開始，<br>也能量身打造。</h2></div><p>不論你需要的是一個讓人認識你的頁面，還是整合複雜功能的網站，都可以一起規劃。</p>
-</div>
-<div class="service-grid">
-<a class="service" href="requirements.html?type=landing"><div><h3>一頁式網站</h3><small>Landing Page</small><p>活動、個人品牌、產品介紹，快速傳達核心資訊。</p></div><span class="arrow" aria-hidden="true">↗</span></a>
-<a class="service" href="requirements.html?type=brand"><div><h3>品牌形象官網</h3><small>Brand Website</small><p>品牌故事、服務內容與響應式設計，建立完整的品牌形象。</p></div><span class="arrow" aria-hidden="true">↗</span></a>
-<a class="service" href="requirements.html?type=ecom"><div><h3>電商購物網站</h3><small>E-commerce</small><p>商品、購物車、付款與訂單管理，規劃完整購物體驗。</p></div><span class="arrow" aria-hidden="true">↗</span></a>
-<a class="service" href="requirements.html?type=custom"><div><h3>客製化系統</h3><small>Custom Development</small><p>預約、會員、管理後台與特殊功能，依照需求開發。</p></div><span class="arrow" aria-hidden="true">↗</span></a>
+<section class="panel" id="be-works">
+<h2>作品集</h2>
+<!-- 新增作品：複製一個 <a>，換上 LOGO、網址與品牌名稱 -->
+<div class="logos">
+<a href="https://www.arochemy.com/" target="_blank" rel="noopener noreferrer" aria-label="查看 AROCHEMY 網站（新分頁）"><img src="assets/arochemy-logo.png" alt="AROCHEMY Essential Oil" width="1182" height="211"></a>
+<a class="round" href="https://formonethread.web.app/" target="_blank" rel="noopener noreferrer" aria-label="查看一線一飾網站（新分頁）"><img src="assets/yixianyishi-logo.png" alt="一線一飾" width="800" height="612"></a>
 </div>
 </section>
-<section id="be-process" class="process pad">
-<div class="process-top"><div><div class="eyebrow">合作方式</div><h2 class="title">一起完成你的網站。</h2></div></div>
-<div class="steps">
-<div class="step"><h3>告訴我們你的想法</h3><p>透過線上需求單，輕鬆選擇網站類型與需要的功能。</p></div>
-<div class="step"><h3>專屬規劃與報價</h3><p>確認品牌方向、規格、預算及製作時程。</p></div>
-<div class="step"><h3>設計、開發與上線</h3><p>逐步確認設計與功能，將你的網站帶到線上。</p></div>
-</div>
+<section class="panel" id="be-about">
+<h2>關於我們</h2>
+<p class="body">好的網站不只是精緻的畫面，而是讓你的想法有一個清楚、獨特的呈現方式。從視覺設計、使用體驗到功能開發，我們依照品牌的需求，找到適合你的解決方案。</p>
 </section>
-<section id="be-contact" class="contact"><div><h2>讓我們一起創造<br>屬於你的網站。</h2><p>有想法，或還沒有頭緒，都歡迎開始聊聊。</p><a class="mail" href="mailto:nicoliu930226@gmail.com">Email 聯絡 ↗</a></div><a href="requirements.html" class="action">開始訂製網站 <span aria-hidden="true">↗</span></a></section>
+<section class="panel" id="be-process">
+<h2>合作方式</h2>
+<ol class="steps">
+<li><h3>告訴我們你的想法</h3><p>透過線上需求單，輕鬆選擇網站類型與需要的功能。</p></li>
+<li><h3>專屬規劃與報價</h3><p>確認品牌方向、規格、預算及製作時程。</p></li>
+<li><h3>設計、開發與上線</h3><p>逐步確認設計與功能，將你的網站帶到線上。</p></li>
+</ol>
+</section>
+<section class="panel" id="be-contact">
+<h2>聯絡我們</h2>
+<p class="lead">有想法，或還沒有頭緒，都歡迎開始聊聊。</p>
+<div class="ways"><a href="mailto:nicoliu930226@gmail.com"><b>Email</b>nicoliu930226@gmail.com</a><a data-contact="lineUrl" target="_blank" rel="noopener noreferrer" hidden><b>LINE</b>開啟對話</a><a data-contact="instagramUrl" target="_blank" rel="noopener noreferrer" hidden><b>Instagram</b>前往主頁</a></div>
+<a class="btn" href="requirements.html">開始訂製網站</a>
+</section>
 </main>
-<footer class="footer pad"><a class="word" href="index.html">black <i>shop.</i></a><span>白拉克夏｜網站設計與客製開發</span><a class="admin-link" href="admin-login.html">管理登入</a></footer>
+<footer><a class="word" href="#top">black <i>shop.</i></a><span>白拉克夏｜網站設計與客製開發</span><a href="admin-login.html" class="admin-link">管理登入</a></footer>
 </body>
 </html>
