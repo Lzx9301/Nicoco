@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新需求｜Website CRM</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="requirement-docx.js"></script>
+<script>
+const FB_CONFIG = {
+  apiKey:            'AIzaSyD7LyLGlpY-FiSnEIzfwolg0aJCfDmlHwY',
+  authDomain:        'webproject-3914c.firebaseapp.com',
+  projectId:         'webproject-3914c',
+  storageBucket:     'webproject-3914c.firebasestorage.app',
+  messagingSenderId: '266695680346',
+  appId:             '1:266695680346:web:022b22dfa5d12f61df9363',
+};
+firebase.initializeApp(FB_CONFIG);
+const db   = firebase.firestore();
+const auth = firebase.auth();
+const ALLOWED_EMAILS = ['nicoliu930226@gmail.com'];
+</script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #0f1117; --ink-60: #60636e; --ink-30: #b8bac4; --ink-10: #f0f1f4; --white: #fff;
+  --accent: #2563eb; --accent-light: #eff6ff; --green: #16a34a; --green-light: #f0fdf4; --red: #dc2626;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+body { font-family: var(--font); font-size: 14px; line-height: 1.6; color: var(--ink); background: var(--ink-10); min-height: 100vh; }
+a { color: var(--accent); } button, textarea { font: inherit; color: inherit; } [hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.header { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; height: 56px; background: #fff; border-bottom: 1px solid var(--ink-10); }
+.header-left { display: flex; align-items: center; gap: 18px; }
+.header-logo { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.header-logo-mark { width: 28px; height: 28px; background: var(--ink); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 700; }
+.nav-link { font-size: 13px; color: var(--ink-60); text-decoration: none; padding: 4px 0; border-bottom: 1.5px solid transparent; }
+.nav-link:hover, .nav-link.active { color: var(--ink); } .nav-link.active { border-bottom-color: var(--ink); }
+.header-right { display: flex; align-items: center; gap: 12px; } .header-email { font-size: 12px; color: var(--ink-60); }
+.signout-btn { font-size: 12px; color: var(--ink-60); background: none; border: 0; cursor: pointer; padding: 4px 8px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 28px 24px 80px; }
+h1 { font-size: 22px; font-weight: 800; }
+.sub { color: var(--ink-60); margin: 2px 0 18px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.btn { padding: 9px 16px; border-radius: 8px; border: 1.5px solid #dcdee5; background: #fff; cursor: pointer; font-size: 13px; font-weight: 500; text-decoration: none; color: var(--ink); display: inline-block; }
+.btn:hover { border-color: var(--ink-60); } .btn[aria-pressed=true], .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.danger { color: var(--red); } .btn:disabled { opacity: .5; cursor: default; }
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: start; }
+.list { display: grid; gap: 8px; }
+.item { text-align: left; background: #fff; border: 1.5px solid #e6e8ee; border-radius: 10px; padding: 14px 16px; cursor: pointer; display: grid; gap: 2px; width: 100%; }
+.item:hover { border-color: var(--ink-30); } .item[aria-current=true] { border-color: var(--ink); }
+.item b { font-size: 15px; overflow-wrap: anywhere; } .item span { font-size: 13px; color: var(--ink-60); overflow-wrap: anywhere; }
+.panel { background: #fff; border: 1.5px solid #e6e8ee; border-radius: 14px; padding: 24px; }
+.panel h2 { font-size: 20px; overflow-wrap: anywhere; } .meta { color: var(--ink-60); font-size: 13px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.info { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 20px; padding: 16px 0; border-block: 1px solid var(--ink-10); }
+.info dt { font-size: 12px; color: var(--ink-60); } .info dd { font-weight: 500; overflow-wrap: anywhere; }
+.note { margin: 18px 0; } .note label { font-weight: 600; } .note textarea { display: block; width: 100%; margin: 6px 0 8px; padding: 10px 12px; border: 1.5px solid #dcdee5; border-radius: 8px; }
+.report h3 { font-size: 15px; margin: 24px 0 6px; }
+.report table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.report th, .report td { text-align: left; vertical-align: top; padding: 8px 10px; border-top: 1px solid #e6e8ee; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 13.5px; }
+.report th { width: 34%; font-weight: 500; color: var(--ink-60); } .report .pending { color: #a15c07; }
+.empty { background: #fff; border-radius: 14px; padding: 40px 24px; text-align: center; color: var(--ink-60); }
+.done { background: var(--green-light); border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+.status { min-height: 22px; color: var(--ink-60); } .status.err { color: var(--red); font-weight: 600; }
+dialog { border: 0; border-radius: 14px; padding: 24px; width: min(440px, calc(100% - 32px)); margin: auto; } dialog::backdrop { background: rgba(15,17,23,.5); } dialog h2 { font-size: 18px; margin-bottom: 8px; }
+@media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .wrap { padding: 20px 16px 60px; } .panel { padding: 18px; } .report table, .report tbody, .report tr, .report th, .report td { display: block; width: 100%; } .report td { border: 0; padding-top: 0; } }
+</style>
+<link rel="stylesheet" href="admin-ui.css">
+</head>
+<body>
+<header class="header">
+  <div class="header-left">
+    <a class="header-logo" href="dashboard.html"><div class="header-logo-mark">W</div>Website CRM</a>
+    <nav class="admin-nav" aria-label="後台主選單">
+      <a class="nav-link" href="dashboard.html">總覽</a>
+      <a class="nav-link active" href="requirement-inbox.html">新需求</a>
+      <a class="nav-link" href="quote-admin.html" title="需求、報價、合約、專案與收款都在各案件內操作">案件管理</a>
+      <a class="nav-link" href="dashboard.html#sec-payments" title="總覽頁的付款追蹤區塊">收款追蹤</a>
+      <a class="nav-link" href="settings.html">系統設定</a>
+    </nav>
+  </div>
+  <div class="header-right"><span class="header-email" id="headerEmail"></span><button class="signout-btn" onclick="signOut()">登出</button></div>
+</header>
+<main class="wrap">
+  <h1>新需求</h1>
+  <p class="sub">客戶從網站送出的需求書。看過後再轉成案件，案件管理裡才會出現。</p>
+  <div class="tabs" id="tabs" role="group" aria-label="篩選"></div>
+  <p class="status" id="status" role="status">載入中…</p>
+  <div class="layout"><div class="list" id="list"></div><div id="detail"></div></div>
+</main>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const LABEL = { new: '待處理', converted: '已轉案件', archived: '已封存' };
+const MAX = 200;
+let rows = [], tab = 'new', current = new URLSearchParams(location.search).get('id') || '', busy = false;
+
+auth.onAuthStateChanged(user => {
+  if (!user) { location.replace(`admin-login.html?next=${encodeURIComponent(location.href)}`); return; }
+  if (!ALLOWED_EMAILS.includes(user.email)) { auth.signOut(); location.replace('admin-login.html'); return; }
+  $('headerEmail').textContent = user.email;
+  load();
+});
+async function signOut() { await auth.signOut(); location.replace('admin-login.html'); }
+function say(text, error) { $('status').textContent = text; $('status').classList.toggle('err', !!error); }
+const when = ts => ts?.toDate ? ts.toDate().toLocaleString('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+
+async function load(message = '') {
+  try {
+    const snap = await db.collection('requirementInbox').orderBy('createdAt', 'desc').limit(MAX).get();
+    rows = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
+    const hit = rows.find(r => r.docId === current);
+    if (hit) tab = hit.status;
+    say(message || (rows.length === MAX ? `只顯示最新 ${MAX} 筆。` : ''));
+    draw();
+  } catch (err) {
+    console.error(err);
+    say(err.code === 'permission-denied' ? '讀取失敗：沒有權限。請確認新的 firestore.rules 已經發布到 Firebase。' : '讀取失敗：' + (err.message || err), true);
+  }
+}
+function draw() {
+  const count = s => rows.filter(r => r.status === s).length;
+  $('tabs').innerHTML = Object.keys(LABEL).map(s => `<button type="button" class="btn" data-tab="${s}" aria-pressed="${s === tab}">${LABEL[s]} ${count(s)}</button>`).join('');
+  const list = rows.filter(r => r.status === tab);
+  if (!list.some(r => r.docId === current)) current = list[0]?.docId || '';
+  $('list').innerHTML = list.map(r => `<button type="button" class="item" data-open="${esc(r.docId)}" aria-current="${r.docId === current}"><b>${esc(r.name)}${r.company ? '／' + esc(r.company) : ''}</b><span>${esc(r.typeLabel)}</span><span>${when(r.createdAt)}，R${esc(r.revision)}</span></button>`).join('');
+  if (!list.length) { $('detail').innerHTML = `<div class="empty">${tab === 'new' ? '目前沒有待處理的需求。' : '這裡還沒有資料。'}</div>`; return; }
+  detail(list.find(r => r.docId === current));
+}
+/* 需求內容來自公開表單，不能假設格式正確 */
+function parseReport(r) {
+  try {
+    const m = JSON.parse(r.report);
+    if (!Array.isArray(m?.sections)) return null;
+    return { meta: String(m.meta ?? ''), notice: String(m.notice ?? ''), sections: m.sections.filter(s => Array.isArray(s?.rows)).map(s => ({ title: String(s.title ?? ''), rows: s.rows.filter(Array.isArray).map(x => [String(x[0] ?? ''), String(x[1] ?? ''), !!x[2]]) })) };
+  } catch { return null; }
+}
+function detail(r) {
+  const m = parseReport(r), others = rows.filter(x => x.requirementId === r.requirementId && x.docId !== r.docId);
+  const info = [['Email', r.email], ['電話', r.phone], ['LINE', r.line], ['公司／品牌', r.company], ['專案名稱', r.project], ['預算', r.budget], ['希望上線', r.launchDate], ['本期需要', (Array.isArray(r.need) ? r.need : []).join('、')]];
+  $('detail').innerHTML = `<article class="panel"><h2>${esc(r.name)}</h2><p class="meta">${esc(r.requirementId)}，版本 R${esc(r.revision)}，${when(r.createdAt)} 送出</p>
+    ${others.length ? `<p class="meta">同一份需求書還有其他版本：${others.map(o => `<a href="?id=${encodeURIComponent(o.docId)}">R${esc(o.revision)}（${LABEL[o.status]}）</a>`).join('、')}</p>` : ''}
+    ${r.status === 'converted' ? `<p class="done">已轉成案件 <a href="quote-detail.html?id=${encodeURIComponent(r.quoteId)}">${esc(r.quoteId)}</a></p>` : ''}
+    <div class="acts">${r.status !== 'converted' ? '<button type="button" class="btn primary" data-act="convert">轉成案件</button>' : ''}
+      ${m ? '<button type="button" class="btn" data-act="word">下載 Word</button>' : ''}
+      ${r.status === 'new' ? '<button type="button" class="btn" data-act="archive">封存</button>' : ''}
+      ${r.status === 'archived' ? '<button type="button" class="btn" data-act="restore">移回待處理</button>' : ''}
+      ${r.status !== 'converted' ? '<button type="button" class="btn danger" data-act="delete">刪除</button>' : ''}</div>
+    <dl class="info">${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v) || '未填'}</dd></div>`).join('')}</dl>
+    <div class="note"><label for="note">我的備註</label><textarea id="note" rows="3" maxlength="5000">${esc(r.note)}</textarea><button type="button" class="btn" data-act="note">儲存備註</button></div>
+    <div class="report">${m ? m.sections.map(s => `<h3>${esc(s.title)}</h3><table><tbody>${s.rows.map(([l, v, p]) => `<tr><th scope="row">${esc(l)}</th><td class="${p ? 'pending' : ''}">${esc(v)}</td></tr>`).join('')}</tbody></table>`).join('') : `<h3>需求摘要</h3><p style="white-space:pre-wrap">${esc(r.summary)}</p>`}</div></article>`;
+}
+const ref = id => db.collection('requirementInbox').doc(id);
+const stamp = () => firebase.firestore.FieldValue.serverTimestamp();
+async function run(fn, ok) {
+  if (busy) return;
+  busy = true; document.querySelectorAll('[data-act]').forEach(b => { b.disabled = true; }); say('處理中…');
+  try { await fn(); busy = false; await load(ok); }
+  catch (err) { console.error(err); busy = false; draw(); say('沒有完成：' + (err.message || err), true); }
+}
+function newQuoteId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', d = new Date(), p = n => String(n).padStart(2, '0');
+  return `Q-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-` + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => chars[b & 31]).join('');
+}
+/* 建立案件與標記已轉換在同一筆交易完成；重複按或兩個分頁同時按，只會成立一個案件。
+   只寫入 quotes 既有白名單欄位；功能模組放在「待評估」，不帶任何金額。 */
+async function convert(id) {
+  const quoteId = newQuoteId();
+  await db.runTransaction(async tx => {
+    const doc = await tx.get(ref(id));
+    if (!doc.exists) throw new Error('這筆需求已經不存在。');
+    const r = doc.data();
+    if (r.status === 'converted') throw new Error('這筆需求已經轉成案件 ' + r.quoteId + '。');
+    tx.set(db.collection('quotes').doc(quoteId), {
+      quoteId, name: r.name, company: r.company, email: r.email, phone: r.phone, lineId: r.line,
+      projectType: r.typeLabel, priceMin: null, priceMax: null, priceMid: null, priceRange: '', duration: '',
+      includedItems: [], selectedItems: [], evaluationItems: r.need,
+      message: `來自網站需求書 ${r.requirementId}（R${r.revision}），完整內容請看後台「新需求」。`,
+      budget: r.budget, launchDate: r.launchDate, requiresManualReview: true, status: 'new', createdAt: stamp()
+    });
+    tx.update(ref(id), { status: 'converted', quoteId, updatedAt: stamp() });
+  });
+  return quoteId;
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; current = ''; say(''); draw(); } });
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; current = b.dataset.open; say(''); draw(); if (matchMedia('(max-width:820px)').matches) $('detail').scrollIntoView(); });
+$('detail').addEventListener('click', e => {
+  const act = e.target.closest('[data-act]')?.dataset.act, r = rows.find(x => x.docId === current);
+  if (!act || !r) return;
+  if (act === 'convert') run(() => convert(r.docId), '已轉成案件，可以到案件管理繼續報價。');
+  if (act === 'archive') run(() => ref(r.docId).update({ status: 'archived', updatedAt: stamp() }), '已封存。');
+  if (act === 'restore') run(() => ref(r.docId).update({ status: 'new', updatedAt: stamp() }), '已移回待處理。');
+  if (act === 'note') { const note = $('note').value.trim(); run(() => ref(r.docId).update({ note, updatedAt: stamp() }), '備註已儲存。'); }
+  if (act === 'word') {
+    const url = URL.createObjectURL(new Blob([window.BLACKSHOP_DOCX.build(parseReport(r))], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `${r.requirementId}-R${r.revision}-網站需求書.docx` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  if (act === 'delete') {
+    $('dlg').innerHTML = `<h2 id="dlgTitle">刪除這筆需求？</h2><p>${esc(r.name)}（${esc(r.requirementId)}）的內容會永久刪除，無法復原。只是先不處理的話，可以改用封存。</p><div class="acts"><button type="button" class="btn danger" id="yes">永久刪除</button><button type="button" class="btn" id="no">保留</button></div>`;
+    $('dlg').showModal(); $('no').onclick = () => $('dlg').close();
+    $('yes').onclick = () => { $('dlg').close(); run(() => ref(r.docId).delete(), '已刪除。'); };
+  }
+});
+</script>
+</body>
+</html>

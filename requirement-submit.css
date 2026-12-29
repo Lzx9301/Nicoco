@@ -1,0 +1,14 @@
+/* 需求書最後一步的線上送出區塊 */
+.submit-panel{margin:24px 0;padding:24px;border:2px solid var(--ink,#32312f);border-radius:8px;background:var(--card,#fffdfa)}
+.submit-panel:empty{display:none}
+.submit-panel h2{margin:0 0 6px;font-size:21px}
+.submit-panel p{margin:0 0 14px}
+.submit-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.submit-fields label{display:grid;gap:5px;font-size:14px}
+.submit-fields input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #8b867d;border-radius:5px;background:#fff;color:inherit}
+.submit-extra{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.submit-panel .submit-message{margin:14px 0 0;font-size:14px}
+.submit-panel .submit-message:empty{display:none}
+.submit-panel .is-error{color:#a3241f;font-weight:600}
+@media(max-width:600px){.submit-panel{padding:18px}.submit-fields{grid-template-columns:1fr}.submit-panel .button{width:100%}}
+@media print{.submit-panel{display:none!important}}

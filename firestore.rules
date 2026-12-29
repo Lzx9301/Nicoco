@@ -7,6 +7,7 @@ rules_version = '2';
 //  quotes/{quoteId}/acceptances/{token}     客戶接受報價當下的快照：建立後任何人都不能改或刪（含 Admin）
 //  publicQuotations/{clientToken}           正式報價的客戶公開投影：文件 ID 即 capability token
 //  settings/{doc}                           只有 Admin
+//  requirementInbox/{inboxId}               公開需求書送出的新需求：任何人只能 create（白名單）；只有 Admin 可讀
 //
 //  Quote ID 只是 identifier，不是 access secret。公開存取能力只來自 clientToken。
 // ══════════════════════════════════════════════════════════════════════
@@ -268,6 +269,63 @@ service cloud.firestore {
         || validClientResponse();
 
       allow delete: if false;
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    //  requirementInbox：公開需求書（requirements.html）送出的新需求
+    //  客戶只能建立，不能讀、改、刪。Admin 看過後才轉成 quotes 案件。
+    //  客戶填寫的內容建立後任何人都不能改；Admin 只能改處理狀態與備註。
+    // ══════════════════════════════════════════════════════════════════
+    match /requirementInbox/{inboxId} {
+
+      function text(value, max) {
+        return value is string && value.size() <= max;
+      }
+
+      // 新增欄位時，這份白名單必須與 requirement-submit.js 同步更新
+      function validInboxCreate() {
+        let d = request.resource.data;
+        let fields = ['requirementId', 'revision', 'type', 'typeLabel',
+                      'name', 'company', 'email', 'phone', 'line',
+                      'project', 'budget', 'launchDate',
+                      'need', 'summary', 'report', 'status', 'createdAt'];
+        return d.keys().hasOnly(fields)
+          && d.keys().hasAll(fields)
+          && inboxId.matches('^NC-[0-9]{8}-[A-Z0-9]{1,6}-R[0-9]{1,4}-[A-Z0-9]{6}$')
+          && d.requirementId is string && d.requirementId.matches('^NC-[0-9]{8}-[A-Z0-9]{1,6}$')
+          && inboxId.matches('^' + d.requirementId + '-R.*$')
+          && d.revision is int && d.revision >= 1 && d.revision <= 9999
+          && d.type in ['landing', 'brand', 'cms', 'ecom', 'booking', 'custom', 'unsure']
+          && text(d.typeLabel, 50)
+          && text(d.name, 100) && d.name.size() > 0
+          && text(d.email, 320) && d.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+          && text(d.company, 200) && text(d.phone, 50) && text(d.line, 100)
+          && text(d.project, 200) && text(d.budget, 200) && text(d.launchDate, 50)
+          && d.need is list && d.need.size() <= 40
+          && text(d.summary, 5000)
+          && text(d.report, 200000)
+          && d.status == 'new'
+          && d.createdAt == request.time;
+      }
+
+      function validInboxUpdate() {
+        let d = request.resource.data;
+        return d.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'quoteId', 'updatedAt'])
+          && d.status in ['new', 'archived', 'converted']
+          && text(d.get('note', ''), 5000)
+          // 轉成案件後就固定下來，不能改回去或換成另一個案件
+          && (resource.data.status != 'converted'
+              || (d.status == 'converted' && d.quoteId == resource.data.quoteId))
+          // 標成 converted 時，同一次寫入完成後對應的案件必須存在
+          && (d.status != 'converted'
+              || (d.quoteId is string
+                  && existsAfter(/databases/$(database)/documents/quotes/$(d.quoteId))));
+      }
+
+      allow read: if isAdmin();
+      allow create: if validInboxCreate();
+      allow update: if isAdmin() && validInboxUpdate();
+      allow delete: if isAdmin() && resource.data.status != 'converted';
     }
 
     // ══════════════════════════════════════════════════════════════════

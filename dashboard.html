@@ -339,6 +339,7 @@ body {
     </div>
     <nav class="admin-nav" aria-label="後台主選單">
       <a class="nav-link active" href="dashboard.html">總覽</a>
+      <a class="nav-link" href="requirement-inbox.html" id="navInbox">新需求</a>
       <a class="nav-link" href="quote-admin.html" title="需求、報價、合約、專案與收款都在各案件內操作">案件管理</a>
       <a class="nav-link" href="dashboard.html#sec-payments" title="總覽頁的付款追蹤區塊">收款追蹤</a>
       <a class="nav-link" href="settings.html">系統設定</a>
@@ -413,6 +414,11 @@ async function loadDashboard() {
     }));
 
     render(all);
+
+    // 新需求數量：讀取失敗（例如規則尚未發布）不影響總覽
+    db.collection('requirementInbox').where('status', '==', 'new').get()
+      .then(r => { if (r.size) document.getElementById('navInbox').textContent = `新需求（${r.size}）`; })
+      .catch(err => console.error('讀取新需求數量失敗：', err));
   } catch (err) {
     document.getElementById('wrap').innerHTML =
       `<div class="loading-state" style="color:var(--red)">⚠ 讀取失敗：${escapeHtml(err.message || String(err))}</div>`;
