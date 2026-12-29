@@ -355,16 +355,12 @@ body {
 
 <header class="header">
   <div class="header-left">
-    <a class="header-logo" href="dashboard.html">
-      <div class="header-logo-mark">W</div>
-      Website CRM
-    </a>
+    <a class="header-logo" href="dashboard.html" aria-label="回到今天"><span class="header-word">black <i>shop.</i></span></a>
     <nav class="admin-nav" aria-label="後台主選單">
-      <a class="nav-link" href="dashboard.html">總覽</a>
+      <a class="nav-link" href="dashboard.html">今天</a>
       <a class="nav-link" href="requirement-inbox.html" id="navInbox">新需求</a>
-      <a class="nav-link active" href="quote-admin.html" title="需求、報價、合約、專案與收款都在各案件內操作">案件管理</a>
-      <a class="nav-link" href="dashboard.html#sec-payments" title="總覽頁的付款追蹤區塊">收款追蹤</a>
-      <a class="nav-link" href="settings.html">系統設定</a>
+      <a class="nav-link active" href="quote-admin.html">案件</a>
+      <a class="nav-link" href="settings.html">設定</a>
     </nav>
     <button class="signout-btn" onclick="signOut()">登出</button>
   </div>
@@ -1323,7 +1319,7 @@ function renderDetail() {
     <!-- Breadcrumb -->
     <nav class="breadcrumb">
       <span>🏠</span>
-      <a href="dashboard.html">總覽</a>
+      <a href="dashboard.html">今天</a>
       <span class="breadcrumb-sep">/</span>
       <span>📋</span>
       <a href="quote-admin.html">案件管理</a>
@@ -1335,7 +1331,7 @@ function renderDetail() {
     <!-- Back buttons -->
     <div class="back-buttons">
       <a class="back-btn" href="quote-admin.html">← 返回案件列表</a>
-      <a class="back-btn" href="dashboard.html">🏠 返回總覽</a>
+      <a class="back-btn" href="dashboard.html">返回今天</a>
     </div>
 
     <!-- 後台流程與介面整理 v1：流程導覽＋下一步建議（依真實資料判斷） -->

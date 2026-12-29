@@ -164,3 +164,18 @@ details.fold[open] > summary { margin-bottom: 12px; }
   /* 案件詳情的「儲存變更」只對應最下方的案件管理欄位：手機版不再浮在畫面上遮住內容 */
   #sec-admin + .save-bar { position: static; }
 }
+
+/* ══ 白拉克夏後台外觀 v2：全站共用色彩與選單（只改外觀，不影響資料與計算）══ */
+:root {
+  --ink: #2f2e2c; --ink-60: #69645d; --ink-30: #8f887c; --ink-10: #f0ece4; --white: #fff;
+  --accent: #46616e; --accent-light: #e3eaed; --paper-bg: #f1efe9; --gold: #e0b84f;
+  --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+body { background: var(--paper-bg); }
+.header { background: #fff; backdrop-filter: none; border-bottom: 1px solid #dcd7cc; height: 60px; }
+.header-word { font: 500 25px/1 Georgia, serif; letter-spacing: -.07em; color: var(--ink); }
+.header-logo { text-decoration: none; }
+.admin-nav { gap: 4px; }
+.admin-nav .nav-link { font-size: 16px; padding: 17px 14px 14px; border-bottom: 3px solid transparent; }
+.admin-nav .nav-link.active { font-weight: 700; border-bottom-color: var(--gold); }
+@media (max-width: 760px) { .admin-nav { gap: 0; } .admin-nav .nav-link { font-size: 15px; padding: 8px 10px 6px; } }

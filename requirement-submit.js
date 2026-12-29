@@ -45,9 +45,9 @@ async function notify(record, docId) {
     to_email: EMAIL.to, quote_id: record.requirementId, name: record.name, company: record.company || '—', email: record.email,
     phone: record.phone || '—', line_id: record.line || '—', budget: record.budget || '不確定', launch_date: record.launchDate || '—',
     project_type: record.typeLabel, features_list: record.need.join('\n') || '尚未指定', eval_list: '—',
-    price_mid: '尚未估價', price_range: '—', duration: '—', message: '新的網站需求書，完整內容請看後台：' + link,
+    price_mid: '尚未估價', price_range: '—', duration: '—', message: [record.name + (record.company ? '／' + record.company : ''), record.typeLabel, '預算 ' + (record.budget || '不確定'), record.launchDate ? '希望 ' + record.launchDate + ' 上線' : '沒有填上線日期'].join('，') + '。\n\n打開後台看內容：' + link,
     complexity: '—', rush: '—', warranty_fee: '—', warranty_label: '—', revision_policy: '—', maintenance: '—', manual_review: '是',
-    requirements_summary: record.summary, submit_date: new Date().toLocaleDateString('zh-TW')
+    requirements_summary: '完整內容請看後台：' + link, submit_date: new Date().toLocaleDateString('zh-TW')
   });
 }
 

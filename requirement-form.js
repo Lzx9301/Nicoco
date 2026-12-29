@@ -150,8 +150,10 @@ function reportModel(){
  sections.push({title:'八、確認及變更紀錄',rows:[['文件狀態','客戶初步需求／尚未經雙方確認'],['目前版本','R'+(state.revision||1)],...((state.revisionHistory||[]).map(r=>['R'+r.revision,new Date(r.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})])),['正式規格確認','待開發方訪談、確認範圍與驗收條件'],['變更規則','新增或調整需求先評估費用及工期；實際條件由雙方另行確認。']]});
  return {meta:'需求編號：'+state.id+' ｜ 版本 R'+(state.revision||1)+' ｜ 產生日期：'+new Date().toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'}),notice,sections};
 }
+/* 預覽、Word、HTML 用精簡版；JSON 與線上送出仍保存完整內容 */
+const outputModel=()=>window.BLACKSHOP_BRIEF?window.BLACKSHOP_BRIEF.briefModel(reportModel()):reportModel();
 function reportHTML(){
- const model=reportModel();
+ const model=outputModel();
  return '<div class="report-cover"><div class="report-brand">black <i>shop.</i> <small>白拉克夏</small></div><h2>網站建置初步需求書</h2><p class="report-meta">'+esc(model.meta)+'</p><p>'+esc(model.notice)+'</p></div>'+
  model.sections.map(s=>'<section><h3>'+esc(s.title)+'</h3><table><tbody>'+s.rows.map(([l,v,pending])=>'<tr><th scope="row">'+esc(l)+'</th><td class="'+(pending?'pending':'')+'">'+esc(v)+'</td></tr>').join('')+'</tbody></table></section>').join('');
 }
@@ -197,7 +199,7 @@ function bindReview(){
   snapshot:()=>{recordRevision();save();return {id:state.id,revision:state.revision,type:state.type,typeLabel:typeName(),need:D.modules.filter(m=>state.scope[m.id]==='need').map(m=>m.name),summary:summaries(),report:reportModel()};}
  });
  const basename=state.id+'-R'+(state.revision||1);
- $('exportWord').onclick=()=>{try{download(basename+'-網站需求書.docx',window.BLACKSHOP_DOCX.build(reportModel()),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');$('exportStatus').textContent='Word 需求書下載已開始。';}catch(err){$('exportStatus').textContent='Word 匯出失敗，請使用 HTML 或列印 PDF。';console.error(err);}};
+ $('exportWord').onclick=()=>{try{download(basename+'-網站需求書.docx',window.BLACKSHOP_DOCX.build(outputModel()),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');$('exportStatus').textContent='Word 需求書下載已開始。';}catch(err){$('exportStatus').textContent='Word 匯出失敗，請使用 HTML 或列印 PDF。';console.error(err);}};
  $('exportHtml').onclick=()=>{download(basename+'-網站需求書.html',reportDocument(),'text/html;charset=utf-8');$('exportStatus').textContent='需求書下載已開始。請將檔案附於 Email 寄出。';};
  $('printReport').onclick=()=>window.print();
  $('exportJson').onclick=()=>{const snapshot={schemaVersion:2,definitionVersion:'universal-v15.0.0',recommendations:C.recommendations(state),layoutEstimate:C.layoutEstimate(state),suggestedScreens:C.screens(state),documentRevision:state.revision,status:'initial-intake',revisionHistory:state.revisionHistory,checks:C.checks(state),pendingItems:C.pending(D,state),requestId:state.id,createdAt:state.createdAt,generatedAt:new Date().toISOString(),projectType:state.type,projectTypeLabel:typeName(),answers:activeAnswers([...D.base,...D.design,...D.technical,...D.planning],state.answers),scope:D.modules.map(m=>({id:m.id,label:m.name,status:state.scope[m.id]||'unselected',statusLabel:statusName(state.scope[m.id]),...((state.scope[m.id]==='need'||state.scope[m.id]==='unsure')?{answers:activeAnswers(m.questions,state.details[m.id]||{},m.id)}:{})})),sections:reportModel().sections};download(basename+'-需求資料.json',JSON.stringify(snapshot,null,2),'application/json;charset=utf-8');};
