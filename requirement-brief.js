@@ -69,6 +69,27 @@ function briefModel(model) {
   sections.push(...b.details.map(d => ({ title: d.title, rows: d.rows })));
   return { meta: model.meta, notice: '客戶初步需求紀錄，不是報價或合約；沒有回答的題目已省略。', sections };
 }
-const api = { brief, briefModel };
+/* 資料庫裡的完整需求書（JSON 字串）→ 只含純文字的 model；格式不對回傳 null */
+function parse(text) {
+  try {
+    const m = JSON.parse(text);
+    if (!Array.isArray(m?.sections)) return null;
+    return { meta: String(m.meta ?? ''), notice: String(m.notice ?? ''), sections: m.sections.filter(s => Array.isArray(s?.rows)).map(s => ({ title: String(s.title ?? ''), rows: s.rows.filter(Array.isArray).map(x => [String(x[0] ?? ''), String(x[1] ?? ''), !!x[2]]) })) };
+  } catch { return null; }
+}
+/* 後台畫面共用：main 是重點，details 是收合的細節。所有客戶填寫的文字都先跳脫 */
+function view(model) {
+  const b = brief(model), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`, ask = x => `<b>${esc(x.group)}</b>：${esc(x.q)}${x.when ? `（${x.when}再談）` : ''}`, names = a => a.map(esc).join('、');
+  const table = rows => `<table><tbody>${rows.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+  return {
+    main: `<div class="pair"><section><h3>這次要做</h3>${b.need.length ? ul(b.need.map(esc)) : '<p class="meta">客戶還沒選功能。</p>'}${b.later.length ? `<p class="meta">以後再說：${names(b.later)}</p>` : ''}${b.open.length ? `<p class="meta">還沒決定：${names(b.open)}</p>` : ''}</section>
+      <section><h3>要問客戶的事</h3>${b.ask.length ? ul(b.ask.map(ask)) : '<p class="meta">沒有。</p>'}</section></div>
+      ${b.alerts.length ? `<div class="warn"><b>需求互相影響，要一起討論</b>${ul(b.alerts.map(x => esc(x[0])))}</div>` : ''}`,
+    details: `${b.propose.length ? `<details><summary>由你提出建議的事（${b.propose.length}）</summary>${ul(b.propose.map(ask))}</details>` : ''}
+      ${b.details.map(d => `<details><summary>${esc(d.title)}（${d.rows.length}）</summary>${table(d.rows)}</details>`).join('')}`
+  };
+}
+const api = { brief, briefModel, parse, view };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BLACKSHOP_BRIEF = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -140,20 +140,12 @@ function draw() {
   detail(rows.find(r => r.docId === current));
 }
 /* 需求內容來自公開表單，不能假設格式正確 */
-function parseReport(r) {
-  try {
-    const m = JSON.parse(r.report);
-    if (!Array.isArray(m?.sections)) return null;
-    return { meta: String(m.meta ?? ''), notice: String(m.notice ?? ''), sections: m.sections.filter(s => Array.isArray(s?.rows)).map(s => ({ title: String(s.title ?? ''), rows: s.rows.filter(Array.isArray).map(x => [String(x[0] ?? ''), String(x[1] ?? ''), !!x[2]]) })) };
-  } catch { return null; }
-}
+const parseReport = r => BLACKSHOP_BRIEF.parse(r.report);
 const table = rows => `<table><tbody>${rows.map(([l, v, p]) => `<tr><th scope="row">${esc(l)}</th><td class="${p ? 'pending' : ''}">${esc(v)}</td></tr>`).join('')}</tbody></table>`;
 function detail(r) {
   const m = parseReport(r), others = rows.filter(x => x.requirementId === r.requirementId && x.docId !== r.docId);
-  const b = m && BLACKSHOP_BRIEF.brief(m), made = others.find(o => o.status === 'converted' && r.status !== 'converted'), newer = others.some(o => o.revision > r.revision);
+  const b = m && BLACKSHOP_BRIEF.view(m), made = others.find(o => o.status === 'converted' && r.status !== 'converted'), newer = others.some(o => o.revision > r.revision);
   const info = [['Email', r.email], ['電話', r.phone], ['LINE', r.line], ['公司／品牌', r.company], ['專案名稱', r.project], ['預算', r.budget], ['希望上線', r.launchDate]];
-  const names = a => a.map(esc).join('、'), ul = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`, q = x => `<b>${esc(x.group)}</b>：${esc(x.q)}${x.when ? `（${x.when}再談）` : ''}`;
-  const need = b ? b.need : (Array.isArray(r.need) ? r.need : []);
   $('detail').innerHTML = `<article class="panel"><h2>${esc(r.name)}</h2><p class="meta">${esc(r.requirementId)}，版本 R${esc(r.revision)}，${when(r.createdAt)} 送出</p>
     ${others.length ? `<p class="meta">同一份需求書還有其他版本：${others.map(o => `<a href="?id=${encodeURIComponent(o.docId)}">R${esc(o.revision)}（${LABEL[o.status]}）</a>`).join('、')}</p>` : ''}
     ${newer ? '<p class="warn">這是舊版，客戶後來有再送出更新的版本。</p>' : ''}
@@ -165,12 +157,9 @@ function detail(r) {
       ${r.status === 'archived' ? '<button type="button" class="btn" data-act="restore">移回待處理</button>' : ''}
       ${r.status !== 'converted' ? '<button type="button" class="btn danger" data-act="delete">刪除</button>' : ''}</div>
     <dl class="info">${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v) || '未填'}</dd></div>`).join('')}</dl>
-    <div class="pair"><section><h3>這次要做</h3>${need.length ? ul(need.map(esc)) : '<p class="meta">客戶還沒選功能。</p>'}${b?.later.length ? `<p class="meta">以後再說：${names(b.later)}</p>` : ''}${b?.open.length ? `<p class="meta">還沒決定：${names(b.open)}</p>` : ''}</section>
-      <section><h3>要問客戶的事</h3>${b?.ask.length ? ul(b.ask.map(q)) : '<p class="meta">沒有。</p>'}</section></div>
-    ${b?.alerts.length ? `<div class="warn"><b>需求互相影響，要一起討論</b>${ul(b.alerts.map(x => esc(x[0])))}</div>` : ''}
+    ${b ? b.main : `<h3>這次要做</h3><p>${(Array.isArray(r.need) ? r.need : []).map(esc).join('、') || '客戶還沒選功能。'}</p>`}
     <div class="note"><label for="note">我的備註</label><textarea id="note" rows="3" maxlength="5000">${esc(r.note)}</textarea><button type="button" class="btn" data-act="note">儲存備註</button></div>
-    <div class="report">${b ? `${b.propose.length ? `<details><summary>由你提出建議的事（${b.propose.length}）</summary>${ul(b.propose.map(q))}</details>` : ''}
-      ${b.details.map(d => `<details><summary>${esc(d.title)}（${d.rows.length}）</summary>${table(d.rows)}</details>`).join('')}
+    <div class="report">${b ? `${b.details}
       <details class="full"><summary>完整原文，包含沒有回答的題目</summary>${m.sections.map(s => `<h3>${esc(s.title)}</h3>${table(s.rows)}`).join('')}<p><button type="button" class="btn" data-act="wordFull">下載完整版 Word</button></p></details>` : `<h3>需求摘要</h3><p style="white-space:pre-wrap">${esc(r.summary)}</p>`}</div></article>`;
 }
 const ref = id => db.collection('requirementInbox').doc(id);

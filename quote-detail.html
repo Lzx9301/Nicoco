@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>案件詳情</title>
+<title>案件｜白拉克夏後台</title>
 
 <!-- Firebase SDK (compat) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -18,6 +18,9 @@
 <script src="requirement-review.js"></script>
 <!-- 後台流程與介面整理 v1：流程進度與下一步建議（純判斷，不寫資料） -->
 <script src="admin-workflow.js"></script>
+<script src="today-queue.js"></script>
+<script src="requirement-brief.js"></script>
+<script src="requirement-docx.js"></script>
 <script>
 const FB_CONFIG = {
   apiKey:            'AIzaSyD7LyLGlpY-FiSnEIzfwolg0aJCfDmlHwY',
@@ -350,6 +353,7 @@ body {
 }
 </style>
 <link rel="stylesheet" href="admin-ui.css">
+<link rel="stylesheet" href="case.css">
 </head>
 <body>
 
@@ -1219,7 +1223,7 @@ function renderReviewSection() {
   let body = '';
 
   if (!q.requirementSnapshot && !draft && !confirmed) {
-    el.innerHTML = `<div class="card"><div class="card-title">需求審核</div><div class="tag-empty">此案件沒有需求書，不適用需求審核。正式報價與專案流程照原本方式進行。</div></div>`;
+    el.innerHTML = '';   // 沒有需求書的案件不需要審核
     return;
   }
 
@@ -1315,50 +1319,29 @@ function renderDetail() {
   const statusClass = `status-${q.status || 'new'}`;
   const statusLabel = STATUS_LABELS[q.status] || q.status || '新案件';
 
-  wrap.innerHTML = `
-    <!-- Breadcrumb -->
-    <nav class="breadcrumb">
-      <span>🏠</span>
-      <a href="dashboard.html">今天</a>
-      <span class="breadcrumb-sep">/</span>
-      <span>📋</span>
-      <a href="quote-admin.html">案件管理</a>
-      <span class="breadcrumb-sep">/</span>
-      <span>📄</span>
-      <span class="breadcrumb-current">案件詳情</span>
-    </nav>
+  // 標籤用案件實際走到的階段，和案件列表一致；手動的「案件狀態」在紀錄分頁
+  const acc = q.project && q.project.acceptance && q.project.acceptance.status;
+  const stageLabel = ['done', 'cancelled'].includes(q.status) ? statusLabel
+    : q.project ? (acc === 'in_review' ? '驗收中' : acc === 'accepted' ? '已驗收' : '製作中')
+    : ({ accepted: '準備簽約', sent: '等客戶回覆' })[q.quotationStatus] || '準備報價';
 
-    <!-- Back buttons -->
-    <div class="back-buttons">
-      <a class="back-btn" href="quote-admin.html">← 返回案件列表</a>
-      <a class="back-btn" href="dashboard.html">返回今天</a>
+  wrap.innerHTML = `
+    <a class="case-back" href="quote-admin.html">返回案件</a>
+    <div class="case-head">
+      <div>
+        <h1>${escapeHtml([q.name, q.company].filter(Boolean).join('／') || '—')}</h1>
+        <p>${escapeHtml(q.projectType || '—')}，${escapeHtml(q.quoteId || currentId)}，建立於 ${fmtDate(q.createdAt)}</p>
+      </div>
+      <span class="status-badge ${statusClass}">${stageLabel}</span>
     </div>
 
-    <!-- 後台流程與介面整理 v1：流程導覽＋下一步建議（依真實資料判斷） -->
+    <!-- 下一步建議（依真實資料判斷） -->
     <div id="workflowPanel"></div>
+    <div class="case-tabs" role="tablist" id="caseTabs"></div>
 
-    <div class="flow-heading" id="sec-basic"><span class="flow-no">1</span>案件基本資料</div>
-    <!-- 基本資訊（唯讀，來自估價系統） -->
-    <div class="card">
-      <div class="quote-header">
-        <div>
-          <div class="qh-id">${escapeHtml(q.quoteId || currentId)}</div>
-          <div class="qh-name">${escapeHtml(q.name || '—')}　${q.company ? `<span style="font-size:14px;color:var(--ink-60);font-weight:500">／ ${escapeHtml(q.company)}</span>` : ''}</div>
-          <div class="qh-meta">${escapeHtml(q.projectType || '—')} ・ 建立於 ${fmtDate(q.createdAt)}</div>
-          ${q.quotationStatus === 'accepted' ? `
-          <div style="margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--green);background:var(--green-light);border:1px solid #bbf7d0;padding:5px 12px;border-radius:20px">
-            ✓ 客戶已接受報價
-          </div>` : ''}
-          ${q.quotationStatus === 'rejected' ? `
-          <div style="margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--red);background:#fef2f2;border:1px solid #fca5a5;padding:5px 12px;border-radius:20px">
-            ✕ 客戶已拒絕報價
-          </div>` : ''}
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <span class="status-badge ${statusClass}">${statusLabel}</span>
-        </div>
-      </div>
-
+    <div class="case-pane" data-pane="req" role="tabpanel">
+    <div class="card" id="sec-basic">
+      <div class="card-title">客戶資料</div>
       <div class="info-grid">
         <div class="info-box"><div class="info-label">Email</div><div class="info-value">${escapeHtml(q.email || '—')}</div></div>
         <div class="info-box"><div class="info-label">電話</div><div class="info-value">${escapeHtml(q.phone || '—')}</div></div>
@@ -1370,13 +1353,15 @@ function renderDetail() {
       </div>
     </div>
 
-    <div class="flow-heading" id="sec-requirement"><span class="flow-no">2</span>客戶原始需求</div>
+    <div id="sec-requirement">
+    <!-- 從「新需求」轉來的案件：顯示整理過的需求書 -->
+    <div id="inboxRequirement"></div>
     <!-- ── 客戶原始需求（Requirement Snapshot，唯讀）── -->
-    ${renderRequirementSnapshotCard(q)}
+    ${q.requirementSnapshot ? renderRequirementSnapshotCard(q) : ''}
 
     <!-- 功能明細（唯讀，估價系統舊欄位）：有需求書時預設收合 -->
     <div class="card">
-      <details class="fold"${q.requirementSnapshot ? '' : ' open'}>
+      <details class="fold" id="legacyItems"${q.requirementSnapshot ? '' : ' open'}>
       <summary>估價系統功能明細 <span class="fold-hint">${q.requirementSnapshot ? '（舊版欄位，供對照）' : '（此案件的需求來源）'}</span></summary>
       <div class="tag-section">
         <div class="tag-section-label">方案已包含</div>
@@ -1397,26 +1382,30 @@ function renderDetail() {
       </details>
     </div>
 
-    <div class="flow-heading"><span class="flow-no">3</span>需求審核</div>
+    </div>
     <!-- ── 需求審核（Requirement Review v1）── -->
     <div id="reviewSection"></div>
 
-    <div class="flow-heading"><span class="flow-no">4</span>正式報價</div>
+    </div>
+    <div class="case-pane" data-pane="quote" role="tabpanel">
     <!-- ── 正式報價摘要（編輯在 quote-edit.html）── -->
     <div id="quotationSection"></div>
 
-    <div class="flow-heading"><span class="flow-no">5</span>合約</div>
+    </div>
+    <div class="case-pane" data-pane="deal" role="tabpanel">
     <!-- ── 合約（獨立於 Project 是否建立，任何案件都可以直接建立合約）── -->
     <div id="agreementSection"></div>
 
-    <div class="flow-heading"><span class="flow-no">6</span>建立專案</div>
+    </div>
+    <div class="case-pane" data-pane="work" role="tabpanel">
     <!-- ── 專案管理（Backward compatible：舊報價無 project 欄位時顯示建立按鈕）
          專案內依序為：6 專案總覽 → 7 分期收款與專案執行 → 8 驗收與結案 ── -->
     <div id="projectSection"></div>
 
-    <div class="flow-heading" id="sec-log">操作紀錄與案件管理</div>
+    </div>
+    <div class="case-pane" data-pane="log" role="tabpanel">
     <!-- ── Phase 4.5：操作紀錄 ── -->
-    <div class="card">
+    <div class="card" id="sec-log">
       <div class="card-title">操作紀錄</div>
 
       <div class="timeline-form">
@@ -1438,6 +1427,26 @@ function renderDetail() {
 
       <div class="field-row">
         <div class="field">
+          <label class="field-label">案件狀態</label>
+          <select class="field-select" id="f-status">
+            ${STATUS_ORDER.map(s => `<option value="${s}" ${q.status===s?'selected':''}>${STATUS_LABELS[s]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">最後聯絡時間</label>
+          <input class="field-input" id="f-lastContactAt" type="datetime-local"
+                 value="${tsToLocalInput(q.lastContactAt)}">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field full">
+          <label class="field-label">內部備註</label>
+          <textarea class="field-textarea" id="f-notes" placeholder="記錄聯絡內容、報價調整原因、客戶特殊要求等…">${escapeHtml(q.notes || '')}</textarea>
+        </div>
+      </div>
+      <details class="fold"><summary>少用的欄位</summary>
+      <div class="field-row">
+        <div class="field">
           <label class="field-label">議定金額（內部參考）</label>
           <input class="field-input" id="f-officialPrice" type="number" placeholder="輸入正式議定金額"
                  value="${q.officialPrice ?? ''}">
@@ -1450,7 +1459,6 @@ function renderDetail() {
         </div>
       </div>
       <div id="paymentStatusNotice"></div>
-
       <div class="field-row">
         <div class="field full">
           <label class="field-label">專案進度（手動）</label>
@@ -1462,30 +1470,13 @@ function renderDetail() {
           <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:${q.progress ?? 0}%"></div></div>
         </div>
       </div>
-
       <div class="field-row">
-        <div class="field full">
-          <label class="field-label">內部備註</label>
-          <textarea class="field-textarea" id="f-notes" placeholder="記錄聯絡內容、報價調整原因、客戶特殊要求等…">${escapeHtml(q.notes || '')}</textarea>
-        </div>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label class="field-label">案件狀態</label>
-          <select class="field-select" id="f-status">
-            ${STATUS_ORDER.map(s => `<option value="${s}" ${q.status===s?'selected':''}>${STATUS_LABELS[s]}</option>`).join('')}
-          </select>
-        </div>
         <div class="field">
           <label class="field-label">優先度</label>
           <select class="field-select" id="f-priority">
             ${PRIORITY_ORDER.map(p => `<option value="${p}" ${(q.priority||'normal')===p?'selected':''}>${PRIORITY_LABELS[p]}</option>`).join('')}
           </select>
         </div>
-      </div>
-
-      <div class="field-row">
         <div class="field">
           <label class="field-label">案件來源</label>
           <select class="field-select" id="f-source">
@@ -1493,20 +1484,14 @@ function renderDetail() {
             ${SOURCE_OPTIONS.map(s => `<option value="${s}" ${(q.source||'')===s?'selected':''}>${SOURCE_LABELS[s]}</option>`).join('')}
           </select>
         </div>
+      </div>
+      <div class="field-row">
         <div class="field">
           <label class="field-label">負責人</label>
           <input class="field-input" id="f-assignedTo" type="text" placeholder="例如：me" value="${escapeHtml(q.assignedTo || '')}">
         </div>
       </div>
-
-      <div class="field-row">
-        <div class="field full">
-          <label class="field-label">最後聯絡時間</label>
-          <input class="field-input" id="f-lastContactAt" type="datetime-local"
-                 value="${tsToLocalInput(q.lastContactAt)}">
-        </div>
-      </div>
-
+      </details>
       <div style="font-size:11px;color:var(--ink-30);margin-top:4px">
         最後更新：${fmtDate(q.updatedAt)}
       </div>
@@ -1515,7 +1500,9 @@ function renderDetail() {
     <div class="save-bar">
       <span class="save-status" id="saveStatus"></span>
       <button class="btn-save" id="saveBtn" onclick="saveChanges()">儲存變更</button>
+    </div>
     </div>`;
+  loadInboxRequirement();
 
   // 監聽欄位變動，標記 dirty
   ['f-officialPrice','f-paymentStatus','f-notes','f-status','f-priority','f-source','f-assignedTo','f-lastContactAt']
@@ -1782,7 +1769,7 @@ async function renderProjectSection() {
         <div class="card-title">專案管理</div>
         <div style="font-size:13px;color:var(--ink-60);margin-bottom:14px;line-height:1.6">
           此案件尚未建立專案。建立後系統會依網站類型與已選功能自動產生預設工作範圍，之後可再展開為開發工作項目並追蹤進度。
-          <br><span style="font-size:12px">建議順序是報價接受、合約簽署後再建立專案（僅為建議，不會限制操作）。建立專案後，這裡會依序出現「7 分期收款與專案執行」與「8 驗收與結案」。</span>
+          <br><span>建議順序是報價接受、合約簽署後再建立專案（僅為建議，不會限制操作）。建立專案後，這裡會出現工作清單、收款與驗收。</span>
         </div>
         <button class="btn-save" onclick="createProjectFromQuote()">從此報價建立專案</button>
       </div>`;
@@ -1891,6 +1878,27 @@ function scopeProgress(scopeId) {
 }
 
 // ── 主要渲染：Project Overview + Scope 清單 + Task 清單（依 Phase 分組）──
+// 收合區塊：重新渲染後維持原本的開合；編輯中的內容一定展開
+const caseFolds = {};
+function caseFold(key, title, html, force) {
+  return `<details class="card case-fold" id="fold-${key}"${caseFolds[key] || force ? ' open' : ''} ontoggle="caseFolds['${key}'] = this.open"><summary>${title}</summary>${html}</details>`;
+}
+// 工作清單：只列還沒完成的；細部編輯（狀態、權重、負責人）在下方「詳細管理」
+function renderSimpleTasks(m) {
+  const now = new Date(), data = { ...currentData, _tasks: projectTasks, _scopes: projectScopes };
+  const w = NicocoToday.workload(data, now), done = m.statusCounts.completed;
+  const note = t => t.status === 'waiting_client' ? '等客戶' : t.status === 'blocked' ? '受阻' + (t.blockedReason ? '：' + t.blockedReason : '') : t.status === 'review' ? '待驗收' : t.status === 'in_progress' ? `進行中 ${safeProgress(t)}%` : '';
+  return `
+    <div class="card">
+      <div class="card-title">工作 ${done}／${m.totalTasks}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${m.overall.toFixed(1)}%"></div></div>
+      ${!m.totalTasks ? `<p class="case-note">還沒有工作項目。打開下方「詳細管理」，在工作範圍按「展開成開發任務」。</p>`
+        : w.open.length ? `<p class="case-note">${escapeHtml(NicocoToday.pace(w))}</p>
+      <ul class="case-tasks">${w.open.map(t => `<li><label><input type="checkbox" onchange="this.checked = false; quickComplete('${t.id}')"><span>${escapeHtml(t.name)}${note(t) ? `<small>${escapeHtml(note(t))}</small>` : ''}</span></label></li>`).join('')}</ul>`
+        : '<p class="case-note">工作都完成了，可以送出驗收。</p>'}
+    </div>`;
+}
+
 function renderProjectUI() {
   const el = document.getElementById('projectSection');
   const m = computeProjectMetrics();
@@ -1899,6 +1907,13 @@ function renderProjectUI() {
   const initBtnLabel = hasInitRecord ? '批次調整工作項目狀態' : '初始化既有專案進度';
 
   el.innerHTML = `
+    <div class="case-two">
+      <div id="sec-execution">${renderSimpleTasks(m)}</div>
+      <div id="sec-payment">${renderPaymentSection()}</div>
+    </div>
+    <div id="sec-closing">${renderAcceptanceWarrantySection()}</div>
+    ${caseFold('cr', '需求變更（簽約後追加或修改）', `<div id="sec-cr">${renderChangeRequestSection()}</div>`, crBuilder)}
+    ${caseFold('manage', '詳細管理：工作範圍、工作項目、進度數字', `
     <div class="card">
       <div class="card-title">
         專案總覽
@@ -1942,9 +1957,6 @@ function renderProjectUI() {
     </div>
 
     ${renderInitPanel(m)}
-
-    <div class="flow-heading" id="sec-execution"><span class="flow-no">7</span>分期收款與專案執行</div>
-    <div id="sec-payment">${renderPaymentSection()}</div>
 
     <div class="card">
       <div class="card-title">工作範圍（${projectScopes.length}）</div>
@@ -1990,11 +2002,9 @@ function renderProjectUI() {
       </div>` : ''}
     </div>
 
-    <div id="sec-cr">${renderChangeRequestSection()}</div>
-
-    <div class="flow-heading" id="sec-closing"><span class="flow-no">8</span>驗收與結案</div>
-    ${renderAcceptanceWarrantySection()}`;
+`, initPanel.open)}`;
 }
+
 
 function renderScopeRow(s) {
   const taskCount = projectTasks.filter(t => t.scopeId === s.id).length;
@@ -4743,51 +4753,77 @@ function wfContext() {
   };
 }
 
+// ── 分頁：只切換顯示，不重新讀取資料；沒存的欄位切換後仍在 ──
+const CASE_TABS = [['req', '需求', ['request', 'review']], ['quote', '報價', ['quotation']], ['deal', '合約', ['agreement']], ['work', '進度與收款', ['project', 'execution', 'closing']], ['log', '紀錄', []]];
+let caseTab = '', caseTabFixed = false;   // 使用者選過分頁，或資料載完後，就不再自動切換
+function showTab(key, fixed) {
+  caseTab = key; if (fixed) caseTabFixed = true;
+  document.querySelectorAll('.case-pane').forEach(p => { p.hidden = p.dataset.pane !== key; });
+  document.querySelectorAll('#caseTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === key));
+}
+
 function wfScrollTo(id) {
   const el = document.getElementById(id) || document.getElementById('projectSection');
   if (!el) return;
+  const pane = el.closest('.case-pane');
+  if (pane) showTab(pane.dataset.pane, true);
   // 收合中的區塊先展開，避免捲到看不見內容的地方
-  const fold = el.matches && el.matches('details') ? el : (el.querySelector && el.querySelector(':scope > .card > details.fold'));
-  if (fold && !fold.open) fold.open = true;
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  el.classList.remove('wf-flash'); void el.offsetWidth; el.classList.add('wf-flash');
+  const own = el.matches('details') ? el : el.querySelector(':scope > .card > details.fold');
+  if (own) own.open = true;
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  el.scrollIntoView({ block: 'start' });
 }
 
 function renderWorkflowPanel() {
   const el = document.getElementById('workflowPanel');
   if (!el || !currentData || !window.NicocoWorkflow) return;
   const wf = NicocoWorkflow.compute(currentData, wfContext());
-  const MARK = { done: '✓', current: '●', todo: '○', unknown: '？', na: '－', attention: '！' };
-  const steps = wf.stages.map((s, i) => `
-    <li>
-      <button type="button" class="wf-step is-${s.state}${s.focus ? ' is-focus' : ''}" onclick="wfScrollTo('${s.target}')"
-              aria-label="${escapeHtml(s.label)}：${escapeHtml(s.stateText)}，${escapeHtml(s.detail)}">
-        <span class="wf-step-name"><span class="wf-step-mark" aria-hidden="true">${MARK[s.state] || ''}</span>${escapeHtml(s.label)}</span>
-        <span class="wf-step-state">${escapeHtml(s.stateText)}・${escapeHtml(s.detail)}</span>
-      </button>
-    </li>${i < wf.stages.length - 1 ? '<li class="wf-arrow" aria-hidden="true">→</li>' : ''}`).join('');
-  const n = wf.next;
+  const n = ['done', 'cancelled'].includes(currentData.status) ? null : wf.next && { ...wf.next };   // 已結束的案件沒有下一步
+  // 開發中：直接寫出下一件工作，勾選就在下面，不用再按一次前往
+  if (n && n.action && n.action.target === 'sec-execution' && wfLoad.project && currentData.project) {
+    const w = NicocoToday.workload({ ...currentData, _tasks: projectTasks, _scopes: projectScopes }, new Date()), t = w.open.find(x => x.status !== 'waiting_client' && x.status !== 'blocked');
+    if (t && paymentMilestones.length) { n.title = t.name; n.desc = NicocoToday.pace(w); n.action = null; }
+  }
+  const stage = Object.fromEntries(wf.stages.map(s => [s.key, s.state]));
+  const isDone = keys => { const s = keys.map(k => stage[k]).filter(v => v && v !== 'na'); return s.length > 0 && s.every(v => v === 'done'); };
+  document.getElementById('caseTabs').innerHTML = CASE_TABS.map(([k, label, keys]) =>
+    `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === caseTab}" onclick="showTab('${k}', true)">${isDone(keys) ? '<i aria-label="完成">✓</i>' : ''}${label}</button>`).join('');
+  if (!caseTabFixed) {
+    const hit = n && CASE_TABS.find(([, , keys]) => keys.includes(n.stage));
+    showTab(hit ? hit[0] : currentData.project ? 'work' : 'req');
+    if (wfLoad.agreements && wfLoad.project) caseTabFixed = true;
+  }
+  const waiting = wf.facts.status === 'sent' && !wf.facts.expired;
   let actionHtml = '';
   if (n && n.action) {
     actionHtml = n.action.type === 'link'
-      ? `<a class="wf-btn-primary" href="${escapeHtml(n.action.href)}">${escapeHtml(n.action.label)} →</a>`
-      : `<button type="button" class="wf-btn-primary" onclick="wfScrollTo('${n.action.target}')">${escapeHtml(n.action.label)} ↓</button>`;
+      ? `<a class="case-go" href="${escapeHtml(n.action.href)}">${escapeHtml(n.action.label)}</a>`
+      : `<button type="button" class="case-go" onclick="wfScrollTo('${n.action.target}')">${escapeHtml(n.action.label)}</button>`;
   }
-  el.innerHTML = `
-    <div class="wf-panel">
-      <div class="wf-title">案件流程</div>
-      <ol class="wf-steps">${steps}</ol>
-      ${n ? `
-      <div class="wf-next">
-        <div style="flex:1;min-width:220px">
-          <div class="wf-next-label">下一步建議（操作指引，不會限制其他操作）</div>
-          <div class="wf-next-title">${escapeHtml(n.title)}</div>
-          <div class="wf-next-desc">${escapeHtml(n.desc)}</div>
-          ${n.notes && n.notes.length ? `<ul class="wf-next-notes">${n.notes.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
-        </div>
-        ${actionHtml}
-      </div>` : ''}
-    </div>`;
+  el.innerHTML = n ? `
+    <section class="case-next${waiting ? ' is-wait' : ''}">
+      <div><span>${waiting ? '目前' : '下一步'}</span><strong>${escapeHtml(n.title)}</strong><p>${escapeHtml(n.desc)}</p>
+        ${n.notes && n.notes.length ? `<ul>${n.notes.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}</div>
+      ${actionHtml}
+    </section>` : '';
+}
+
+// ── 從「新需求」轉來的案件：讀回整理過的需求書（唯讀）；讀不到時不影響其他區塊 ──
+async function loadInboxRequirement() {
+  const el = document.getElementById('inboxRequirement');
+  try {
+    const snap = await db.collection('requirementInbox').where('quoteId', '==', currentId).get();
+    if (!snap.docs.length) return;
+    const r = snap.docs[0].data(), m = BLACKSHOP_BRIEF.parse(r.report);
+    if (!m) return;
+    const v = BLACKSHOP_BRIEF.view(m);
+    el.innerHTML = `<div class="card report"><div class="card-title">客戶需求</div>${v.main}${v.details}<p style="margin-top:14px"><button type="button" class="wf-btn-secondary" id="inboxWord">下載 Word</button></p></div>`;
+    document.getElementById('inboxWord').onclick = () => {
+      const a = document.createElement('a'), url = URL.createObjectURL(new Blob([BLACKSHOP_DOCX.build(BLACKSHOP_BRIEF.briefModel(m))], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+      a.href = url; a.download = `${r.requirementId}-R${r.revision}-網站需求書.docx`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    };
+    const old = document.getElementById('legacyItems'); if (old) old.open = false;
+  } catch (err) { console.error(err); el.innerHTML = '<div class="card">需求書讀取失敗，請重新整理再試。</div>'; }
 }
 
 // ── 正式報價摘要：依序呈現「需求依據 → 報價明細 → 價格 → 發送 → 客戶回覆」；實際編輯仍在 quote-edit.html ──
@@ -4832,17 +4868,17 @@ function renderQuotationSection() {
   el.innerHTML = `
     <div class="card">
       <div class="qs-grid">
-        <div class="qs-box"><div class="qs-label">① 需求依據</div><div class="qs-value">${basis}</div></div>
-        <div class="qs-box"><div class="qs-label">② 報價明細依據</div><div class="qs-value">${basedOn}${f.hasQuote ? `・${f.items.length} 項` : ''}</div></div>
-        <div class="qs-box"><div class="qs-label">③ 報價總額</div><div class="qs-value">${totalText}</div></div>
-        <div class="qs-box"><div class="qs-label">④⑤ 報價狀態</div><div class="qs-value">${escapeHtml(statusText)}</div></div>
+        <div class="qs-box"><div class="qs-label">需求依據</div><div class="qs-value">${basis}</div></div>
+        <div class="qs-box"><div class="qs-label">明細依據</div><div class="qs-value">${basedOn}${f.hasQuote ? `・${f.items.length} 項` : ''}</div></div>
+        <div class="qs-box"><div class="qs-label">報價總額</div><div class="qs-value">${totalText}</div></div>
+        <div class="qs-box"><div class="qs-label">報價狀態</div><div class="qs-value">${escapeHtml(statusText)}</div></div>
         <div class="qs-box"><div class="qs-label">有效期限</div><div class="qs-value">${escapeHtml(validText)}${f.expired ? '（已過期）' : ''}</div></div>
         <div class="qs-box"><div class="qs-label">付款條件</div><div class="qs-value">${escapeHtml(q.paymentTerms || '—')}</div></div>
       </div>
       ${notes.length ? `<div class="qs-note">${notes.map(t => `・${t}`).join('<br>')}</div>` : ''}
       <div class="qs-actions">
-        <a class="wf-btn-primary" href="${editHref}">${primaryLabel} →</a>
-        ${f.hasQuote ? `<button type="button" class="wf-btn-secondary" onclick="copyQuotationLink()">🔗 複製客戶連結</button>` : ''}
+        <a class="wf-btn-primary" href="${editHref}">${primaryLabel}</a>
+        ${f.hasQuote ? `<button type="button" class="wf-btn-secondary" onclick="copyQuotationLink()">複製客戶連結</button>` : ''}
         ${!c && q.requirementSnapshot ? `<button type="button" class="wf-btn-secondary" onclick="wfScrollTo('reviewSection')">前往需求審核</button>` : ''}
       </div>
     </div>`;

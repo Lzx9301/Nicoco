@@ -166,7 +166,7 @@
       if (d.acceptance.status === 'accepted') {
         if (d.pms.length && d.pay && d.pay.remaining > 0) return { stage: 'execution', title: '確認尾款收款', desc: '驗收已完成，尚有 ' + money(d.pay.remaining) + ' 未收。', action: { type: 'scroll', target: 'sec-payment', label: '前往分期付款' }, notes: notes };
         if (d.warranty.status === 'active') return { stage: 'closing', title: '保固期間：追蹤問題', desc: '原功能 Bug 記錄在驗收備註或操作紀錄；新需求請建立需求變更。', action: { type: 'scroll', target: 'sec-closing', label: '前往驗收與結案' }, notes: notes };
-        if (q.status !== 'done') return { stage: 'closing', title: '將案件狀態設為「完成」', desc: '驗收已完成，保固已到期，可在「案件管理」把案件狀態改為完成。', action: { type: 'scroll', target: 'sec-admin', label: '前往案件管理' }, notes: notes };
+        if (q.status !== 'done') return { stage: 'closing', title: '將案件狀態設為「完成」', desc: '驗收已完成，保固已到期，可以把案件狀態改成完成。', action: { type: 'scroll', target: 'sec-admin', label: '更改案件狀態' }, notes: notes };
         return { stage: 'closing', title: '案件已結案', desc: '驗收與保固皆已完成。', action: null, notes: notes };
       }
       if (d.acceptance.status === 'in_review') return { stage: 'closing', title: '完成驗收', desc: '客戶確認後按「完成驗收」，系統會開始保固期。', action: { type: 'scroll', target: 'sec-closing', label: '前往驗收與結案' }, notes: notes };
@@ -199,7 +199,7 @@
       return { stage: 'review', title: '開始需求審核', desc: '把客戶原始需求整理成正式需求：決定納入、排除與待估價項目。', action: { type: 'scroll', target: 'reviewSection', label: '前往需求審核' }, notes: notes };
     }
     if (!f.hasQuote) {
-      return { stage: 'quotation', title: '建立正式報價', desc: d.confirmed ? '需求已確認，正式報價會依正式需求產生明細。' : '舊案件沒有需求書，沿用既有報價方式建立。', action: { type: 'link', href: editUrl, label: '建立正式報價' }, notes: notes };
+      return { stage: 'quotation', title: '建立正式報價', desc: d.confirmed ? '需求已確認，正式報價會依正式需求產生明細。' : '看完需求後，就可以開始報價。', action: { type: 'link', href: editUrl, label: '建立正式報價' }, notes: notes };
     }
     if (f.revisionStale || f.notFromConfirmed) {
       return { stage: 'quotation', title: '更新報價依據', desc: f.revisionStale ? '報價明細引用舊版需求。請到正式報價確認是否依新版需求重新產生（需再次確認，不會自動覆寫）。' : '目前報價明細不是依確認需求產生。請到正式報價確認是否重新產生（需再次確認，不會自動覆寫）。', action: { type: 'link', href: editUrl + '&regen=1', label: '前往正式報價' }, notes: notes };

@@ -20,3 +20,12 @@
 - 完成工作：寫入該案件 `tasks` 的 status、progress、updatedAt，與案件頁的「完成」相同。
 - 確認收款：寫入 `paymentMilestones` 並新增一筆操作紀錄，與案件頁相同。
 - 需求書完整內容仍存在 `requirementInbox.report`；精簡版每次顯示時才整理。
+
+## 案件列表與案件頁
+| 檔案 | 用途 |
+|---|---|
+| quote-admin.html、cases.js | 案件列表；階段與下一步由現有資料推算，不另外存 |
+| quote-detail.html、case.css | 案件頁改成五個分頁；原本的功能都在，少用的收在下方 |
+| admin-workflow.js | 只改了兩句提示文字，判斷沒有改 |
+
+案件頁會用 `quoteId` 讀回 `requirementInbox` 的需求書（唯讀），現有規則已允許管理員讀取。

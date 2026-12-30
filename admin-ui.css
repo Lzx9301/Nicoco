@@ -179,3 +179,17 @@ body { background: var(--paper-bg); }
 .admin-nav .nav-link { font-size: 16px; padding: 17px 14px 14px; border-bottom: 3px solid transparent; }
 .admin-nav .nav-link.active { font-weight: 700; border-bottom-color: var(--gold); }
 @media (max-width: 760px) { .admin-nav { gap: 0; } .admin-nav .nav-link { font-size: 15px; padding: 8px 10px 6px; } }
+
+/* 內容區塊：案件、設定、報價、營收數字共用 */
+.card { background: #fff; border: 1px solid #dcd7cc; border-radius: 8px; box-shadow: none; }
+.card-title, .step-title, .section-title { font-family: "Noto Serif TC", "PMingLiU", serif; font-size: 19px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.page-title { font-family: "Noto Serif TC", "PMingLiU", serif; font-size: 28px; font-weight: 600; letter-spacing: 0; }
+.info-box, .qs-box { background: none; border: 0; padding: 4px 0; } .info-label, .qs-label { font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-60); } .info-value, .qs-value { font-size: 15px; }
+.field-label { font-size: 13.5px; } .field-input, .field-select, .field-textarea { font-size: 15px; border: 1px solid #a49e92; border-radius: 6px; }
+.btn-copy-link, .wf-btn-secondary, .back-btn { background: #fff; color: var(--ink); border: 1px solid #a49e92; border-radius: 6px; font-size: 14px; } .btn-copy-link:hover, .wf-btn-secondary:hover { border-color: var(--ink); }
+.btn-save, .wf-btn-primary { background: var(--gold); color: var(--ink); border-radius: 6px; font-size: 15px; font-weight: 700; box-shadow: none; } .btn-save:hover, .wf-btn-primary:hover { background: #eac768; }
+/* 整理過的需求書 */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 8px 0 16px; } .pair h3 { font-size: 16px; margin: 0; } .pair ul, .warn ul, .report details ul { padding-left: 18px; margin: 6px 0; } .pair li { padding: 2px 0; overflow-wrap: anywhere; } .pair .meta { color: var(--ink-60); margin-top: 8px; }
+.warn { background: #fdf5df; border: 1px solid #ead59b; border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+.report details { border-top: 1px solid #dcd7cc; padding: 12px 0; } .report summary { cursor: pointer; font-weight: 600; } .report table { width: 100%; border-collapse: collapse; margin-top: 8px; } .report th, .report td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--ink-10); font-weight: 400; overflow-wrap: anywhere; white-space: pre-wrap; } .report th { width: 38%; color: var(--ink-60); }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }

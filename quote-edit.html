@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>正式報價單</title>
+<title>報價｜白拉克夏後台</title>
 
 <!-- Firebase SDK (compat) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -528,23 +528,10 @@ function renderPage() {
 
   wrap.innerHTML = `
     <!-- Breadcrumb -->
-    <nav class="breadcrumb">
-      <span>🏠</span>
-      <a href="dashboard.html">今天</a>
-      <span class="breadcrumb-sep">/</span>
-      <span>📋</span>
-      <a href="quote-admin.html">案件管理</a>
-      <span class="breadcrumb-sep">/</span>
-      <span>📄</span>
-      <a href="quote-detail.html?id=${encodeURIComponent(currentId)}">案件詳情</a>
-      <span class="breadcrumb-sep">/</span>
-      <span>📝</span>
-      <span class="breadcrumb-current">正式報價</span>
-    </nav>
 
     <!-- Back buttons -->
     <div class="back-buttons">
-      <a class="back-btn" href="quote-detail.html?id=${encodeURIComponent(currentId)}">← 返回案件詳情</a>
+      <a class="back-btn" href="quote-detail.html?id=${encodeURIComponent(currentId)}">返回案件</a>
       <a class="back-btn" href="dashboard.html">返回今天</a>
     </div>
 

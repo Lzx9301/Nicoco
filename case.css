@@ -1,0 +1,16 @@
+/* 案件頁：標題、下一步、分頁 */
+body { font-size: 16px; } .wrap { max-width: 1060px; padding: 26px 24px 90px; } [hidden] { display: none !important; }
+.case-back { color: inherit; text-underline-offset: 4px; }
+.case-head { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 14px 0 20px; } .case-head h1 { font: 600 30px/1.4 "Noto Serif TC", "PMingLiU", serif; margin: 0; overflow-wrap: anywhere; } .case-head p { margin: 2px 0 0; color: var(--ink-60); font-size: 15px; } .status-badge { font-size: 14px; border-radius: 6px; }
+.case-next { background: #fff; border: 1px solid #dcd7cc; border-left: 6px solid var(--gold); border-radius: 8px; padding: 22px 26px; display: flex; justify-content: space-between; align-items: center; gap: 24px; } .case-next.is-wait { border-left-color: #b9b3a6; }
+.case-next span, .case-next p, .case-next ul { color: var(--ink-60); font-size: 15px; } .case-next p { margin: 0; } .case-next ul { margin: 8px 0 0; padding-left: 18px; } .case-next strong { display: block; font: 600 23px/1.4 "Noto Serif TC", "PMingLiU", serif; }
+.case-go { flex: none; background: var(--gold); color: var(--ink); border: 0; border-radius: 6px; padding: 12px 26px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; } .case-go:hover { background: #eac768; }
+.case-tabs { display: flex; gap: 4px; margin-top: 24px; border-bottom: 1px solid #dcd7cc; overflow-x: auto; } .case-tabs button { font: inherit; color: inherit; background: none; border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0; padding: 11px 22px; cursor: pointer; white-space: nowrap; } .case-tabs button:hover { background: #f7f5f0; } .case-tabs [aria-selected=true] { background: #fff; border-color: #dcd7cc; font-weight: 700; } .case-tabs i { font-style: normal; color: var(--green); margin-right: 6px; }
+:focus-visible { outline: 3px solid #7d93a0; outline-offset: 2px; }
+/* 原本的內容字偏小，分頁內整體放大 */
+.case-pane { padding-top: 16px; zoom: 1.1; } .case-pane .flow-heading { display: none; } .case-pane .card { padding: 22px 24px; }
+.case-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.case-note { color: var(--ink-60); margin: 12px 0 0; } .case-tasks { list-style: none; margin: 10px 0 0; padding: 0; } .case-tasks li { border-top: 1px solid #dcd7cc; } .case-tasks label { display: flex; gap: 12px; align-items: center; padding: 11px 0; cursor: pointer; } .case-tasks input { width: 20px; height: 20px; flex: none; accent-color: #4f6b45; margin: 0; } .case-tasks span { overflow-wrap: anywhere; } .case-tasks small { display: block; color: var(--ink-60); font-size: 13px; }
+.case-fold > summary, .fold > summary { cursor: pointer; font-weight: 600; font-size: 15px; } .case-fold[open] > summary { margin-bottom: 14px; } .case-fold .card { padding: 18px 0; border: 0; border-top: 1px solid #dcd7cc; border-radius: 0; margin: 0; }
+#sec-admin .fold { margin: 6px 0 14px; } #sec-admin .fold[open] > summary { margin-bottom: 12px; }
+@media (max-width: 760px) { .wrap { padding: 20px 14px 80px; } .case-pane { zoom: 1; } .case-two { grid-template-columns: 1fr; } .case-head, .case-next { flex-direction: column; align-items: stretch; text-align: left; } .case-head .status-badge { align-self: flex-start; } .case-go { text-align: center; } .case-tabs button { padding: 10px 13px; } }
